@@ -28,12 +28,12 @@ def key_for(source,filters):
 
 
 async def fetch(client,source,filters):
-    cooldown=db.query('SELECT error FROM source_snapshots WHERE source=? AND retry_at>? ORDER BY retry_at DESC LIMIT 1',(source,time.time()))
+    cooldown=await asyncio.to_thread(db.query,'SELECT error FROM source_snapshots WHERE source=? AND retry_at>? ORDER BY retry_at DESC LIMIT 1',(source,time.time()))
     if cooldown:raise ValueError(cooldown[0]['error']+' Waiting before retrying this source.')
     key=key_for(source,filters)
     lock=LOCKS.setdefault(key,asyncio.Lock())
     async with lock:
-        rows=db.query('SELECT * FROM source_snapshots WHERE cache_key=?',(key,));row=rows[0] if rows else None;now=time.time()
+        rows=await asyncio.to_thread(db.query,'SELECT * FROM source_snapshots WHERE cache_key=?',(key,));row=rows[0] if rows else None;now=time.time()
         if row and row['retry_at']>now :raise ValueError(row['error']+' Waiting before retrying this source.')
         if row and row['payload'] and row['expires']>now:
             obj=json.loads(zlib.decompress(row['payload']))
@@ -50,8 +50,8 @@ async def fetch(client,source,filters):
                 try:delay=max(delay,min(3600,int(response.headers.get('Retry-After','0'))))
                 except ValueError:pass
             note=f'Employer returned HTTP {code}.' if code else 'Employer source temporarily unavailable.'
-            employers.record(source,error=note,code=code,failure_category=cat)
-            db.execute('INSERT INTO source_snapshots(cache_key,source,fetched,expires,payload,error,retry_at) VALUES(?,?,0,0,NULL,?,?) ON CONFLICT(cache_key) DO UPDATE SET error=excluded.error,retry_at=excluded.retry_at',(key,source,note,now+delay))
+            await asyncio.to_thread(employers.record,source,error=note,code=code,failure_category=cat)
+            await asyncio.to_thread(db.execute,'INSERT INTO source_snapshots(cache_key,source,fetched,expires,payload,error,retry_at) VALUES(?,?,0,0,NULL,?,?) ON CONFLICT(cache_key) DO UPDATE SET error=excluded.error,retry_at=excluded.retry_at',(key,source,note,now+delay))
             raise
         notices=getattr(result,'notices',[])
         completeness=getattr(result,'completeness','unknown')
@@ -64,15 +64,15 @@ async def fetch(client,source,filters):
         deduped=enterprise.Listings({j['id']:j for j in result}.values(),notices,completeness=completeness,authoritative_total=authoritative_total,pages_completed=pages_completed,truncated=truncated,checkpoint=checkpoint)
         pub_avail=any(bool(j.get('published_at')) for j in deduped) if deduped else None
         has_inline_detail=any(not j.get('needs_details') and j.get('description') for j in deduped) if deduped else False
-        employers.record(source,count=len(deduped),completeness=completeness,authoritative_total=authoritative_total,pub_available=pub_avail,identity_verified=True,listing_detail_verified=has_inline_detail,notices=notices)
+        await asyncio.to_thread(employers.record,source,count=len(deduped),completeness=completeness,authoritative_total=authoritative_total,pub_available=pub_avail,identity_verified=True,listing_detail_verified=has_inline_detail,notices=notices)
         obj={'jobs':list(deduped),'notices':notices,'completeness':completeness,'authoritative_total':authoritative_total,'pages_completed':pages_completed,'truncated':truncated,'checkpoint':checkpoint}
         payload=zlib.compress(json.dumps(obj,ensure_ascii=False,separators=(',',':')).encode(),3)
-        db.execute('INSERT INTO source_snapshots VALUES(?,?,?,?,?,?,?) ON CONFLICT(cache_key) DO UPDATE SET fetched=excluded.fetched,expires=excluded.expires,payload=excluded.payload,error=excluded.error,retry_at=0',(key,source,now,now+TTL,payload,'',0))
+        await asyncio.to_thread(db.execute,'INSERT INTO source_snapshots VALUES(?,?,?,?,?,?,?) ON CONFLICT(cache_key) DO UPDATE SET fetched=excluded.fetched,expires=excluded.expires,payload=excluded.payload,error=excluded.error,retry_at=0',(key,source,now,now+TTL,payload,'',0))
         wrapped=enterprise.Listings(deduped,notices,completeness=completeness,authoritative_total=authoritative_total,pages_completed=pages_completed,truncated=truncated,checkpoint=checkpoint);wrapped.cached=False;wrapped.as_of=now;return wrapped
 
 
-def details(job):
-    rows=db.query('SELECT data,last_seen FROM jobs WHERE id=?',(job['id'],))
+def details(job,cache=None):
+    rows=([cache[job['id']]] if job['id'] in cache else []) if cache is not None else db.query('SELECT data,last_seen FROM jobs WHERE id=?',(job['id'],))
     if not rows or rows[0]['last_seen']<time.time()-TTL:return False
     cached=json.loads(rows[0]['data'])
     if cached.get('needs_details') or not cached.get('description'):return False

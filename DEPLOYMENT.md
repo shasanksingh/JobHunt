@@ -34,7 +34,7 @@ Do not paste credentials into chat. The file is excluded by both Git and the dep
 .\.venv\Scripts\python.exe tools\deploy_db.py init --env-file .env.deploy
 ```
 
-This command applies the current schema version (`3`, which adds `source_health` telemetry alongside the search and queue tables) non-destructively: existing accounts, resumes, agents, runs, jobs, saved matches, roles, employer connections, and employer submissions are preserved. Running the web app or queue worker against an older schema (such as a version-2 database missing `source_health`) is rejected at startup until `tools/deploy_db.py init` has updated the schema.
+This command applies the current schema version (`4`, which adds hashed account recovery and password-reset auditing alongside source health, search and queue tables) non-destructively: existing accounts, resumes, agents, runs, jobs, saved matches, roles, employer connections, and employer submissions are preserved. Running the web app or queue worker against an older schema (such as a version-2 database missing `source_health`) is rejected at startup until `tools/deploy_db.py init` has updated the schema.
 
 If you uploaded a snapshot, compare the durable data before enabling the website. Replace the path with the actual exported file:
 
@@ -121,3 +121,21 @@ The local app still defaults to SQLite and local search tasks. Its existing `.en
 - [Vercel FastAPI deployment](https://vercel.com/docs/frameworks/backend/fastapi)
 - [Vercel Python Queues setup](https://vercel.com/kb/guide/python-and-vercel-queues)
 - [Python Queues reference](https://vercel.com/docs/queues/python-sdk)
+
+
+## December 2 update: faster search and account recovery
+
+Before deploying this update, apply the additive schema-4 migration from your local terminal:
+
+```powershell
+cd D:\Project\JobHunt
+.\.venv\Scripts\python.exe tools\deploy_db.py init --env-file .env.deploy
+```
+
+Existing accounts, passwords, resumes, agents, saved jobs, and admin roles are preserved. New tables store salted recovery-answer hashes and password-reset audit events; a source/time index speeds up job lookups. Existing users must sign in and set a recovery question in **Profile & settings** before using **Forgot password**. A signed-in administrator can reset an account from that same settings screen after entering their current administrator password. The local `tools/reset-password.py` helper remains available for an administrator who cannot sign in.
+
+Deploy the updated source after the migration, then check `/api/health`, registration/confirmation, recovery, and an agent search. The stable production `APP_ORIGIN` must match the domain you open. If the Vercel project automatically deploys Git pushes, arrange migration immediately before the production deployment; older code expects schema 3 and new code expects schema 4.
+
+Filtered matches from the recently verified index are published before queue handoff. A live refresh continues across all configured feeds; this does not widen the date, experience, location or resume-relevance requirements. Unknown posting times remain subject to the existing date policy. The UI does not fall back to an unfiltered public catalog for a configured search agent.
+
+Common role/date/experience changes are parsed locally, even with AI parsing selected. More complex prompts can use the model with a bounded timeout and a reviewable local fallback. Confirming 2.2 years suggests 1?3 years while still checking exact compatibility against 2.2 years. Users can explicitly edit the range.

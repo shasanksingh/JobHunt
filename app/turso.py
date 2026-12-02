@@ -5,6 +5,8 @@ automatic write retries. An ambiguous network failure must not repeat a write.
 """
 import base64
 import math
+import hashlib
+import threading
 import sqlite3
 from urllib.parse import urlsplit, urlunsplit
 import httpx
@@ -53,13 +55,29 @@ class Cursor:
         return rows
 
 
+_HTTP = threading.local()
+
+
+def pooled_client(url,token):
+    # Reuse TLS connections in each server thread; SQL transaction batons remain per Connection.
+    key=(httpx.Client,url,hashlib.sha256(token.encode()).digest())
+    previous=getattr(_HTTP,'entry',None)
+    if previous and previous[0]==key and not previous[1].is_closed:return previous[1]
+    if previous:previous[1].close()
+    client=httpx.Client(headers={'Authorization':'Bearer '+token},timeout=15,follow_redirects=False,
+                        limits=httpx.Limits(max_connections=8,max_keepalive_connections=4,keepalive_expiry=30))
+    _HTTP.entry=(key,client)
+    return client
+
+
 class Connection:
     def __init__(self, url, token, *, transactional=True, transport=None):
         parsed = urlsplit(url)
         if parsed.scheme not in {'libsql', 'https'} or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in {'', '/'}:
             raise RuntimeError('Use the libsql:// or https:// database URL, without a path or query.')
         self.url = urlunsplit(('https', parsed.netloc, '/v2/pipeline', '', ''))
-        self.client = httpx.Client(headers={'Authorization': 'Bearer ' + token}, timeout=15, follow_redirects=False, transport=transport)
+        self.owns_client = transport is not None
+        self.client = httpx.Client(headers={'Authorization': 'Bearer ' + token}, timeout=15, follow_redirects=False, transport=transport) if self.owns_client else pooled_client(self.url,token)
         self.baton = None
         self.transactional = transactional
 
@@ -148,4 +166,8 @@ class Connection:
             self.close()
 
     def close(self):
-        self.client.close()
+        if self.baton:
+            try:self._pipeline([],close=True)
+            except sqlite3.Error:pass
+            self.baton=None
+        if self.owns_client:self.client.close()

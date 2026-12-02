@@ -297,7 +297,7 @@ def test_v2_schema_without_source_health_is_rejected_and_migrates_preserving_dat
         db.check_schema()
     db.init(interrupt_runs=False)
     db.check_schema()
-    assert db.query("SELECT value FROM app_meta WHERE key='schema_version'")[0]['value'] == '3'
+    assert db.query("SELECT value FROM app_meta WHERE key='schema_version'")[0]['value'] == db.SCHEMA_VERSION
     assert db.query("SELECT email FROM users WHERE id='u1'")[0]['email'] == 'keep@example.test'
     assert db.query("SELECT id FROM agents WHERE id='a1'")
     assert db.query("SELECT id FROM jobs WHERE id='j1'")

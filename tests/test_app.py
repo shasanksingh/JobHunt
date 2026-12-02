@@ -22,7 +22,7 @@ def client(tmp_path,monkeypatch):
 
 
 def register(client,email='alex@example.test'):
-    response=client.post('/api/register',json={'email':email,'password':'A long example password 123!','name':'Alex'},headers=HEADERS)
+    response=client.post('/api/register',json={'email':email,'password':'A long example password 123!','password_confirm':'A long example password 123!','name':'Alex','recovery_question':'nickname','recovery_answer':'Silver comet'},headers=HEADERS)
     assert response.status_code==200,response.text
     return response
 

@@ -61,6 +61,7 @@ def experience(text):
         domain_tenure=bool(re.match(r'\s+(?:in|of)\s+(?:data |software |platform |cloud |devops|engineering|develop|architect|python|java|machine learning|ai\b|ml\b|leading|building|designing|managing)',suffix_context,re.I))
         standalone=quote.strip(' \t-\u2022*')==match.group(0).strip()
         if not re.search(r'experience|background|working|professional',near,re.I) and not domain_tenure and not standalone:continue
+        if re.search(r'our (?:company|business)|company (?:has|with)|business for|serving (?:customers|clients)|loyalty subscription|over \d[\d,]* (?:customers|members)|founded|established|in business|years? (?:of history|of heritage|of excellence|in operation)',quote,re.I) and not re.search(r'you (?:have|bring)|candidate|qualifications|requirements|years? of (?:professional|relevant|work|industry|hands.on) experience',near,re.I):continue
         lo=float(match['lo']);hi=float(match['hi']) if match['hi'] else None
         if lo>60 or hi is not None and (hi<lo or hi>60):continue
         prefix=text[max(start,match.start()-45):match.start()]
@@ -79,6 +80,13 @@ def experience(text):
     return {'min':lo,'max':hi,'kind':kind,'evidence':quote}
 
 
+def experience_window(years):
+    """A suggested range around confirmed experience; exact compatibility is still checked."""
+    import math
+    anchor=math.floor(float(years))
+    return {'experience_min':max(0,anchor-1),'experience_max':min(60,anchor+1),'compatible_only':True}
+
+
 def basic_requirements(prompt,profile,defaults):
     out=dict(defaults);text=re.sub(r'\bgen\s+ai\b','genai',prompt.lower())
     roles=[]
@@ -93,6 +101,8 @@ def basic_requirements(prompt,profile,defaults):
     if 'today' in text:out.update(date_mode='days',lookback_days=1)
     years=re.search(r'(\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(\d+(?:\.\d+)?)\s*(?:years?|yrs?)',text)
     if years:out.update(experience_min=float(years[1]),experience_max=float(years[2]))
+    elif profile.get('experience_years') is not None and (out.get('experience_min',0),out.get('experience_max',6))==(0,6):
+        out.update(experience_window(profile['experience_years']))
     cities=['India','Bengaluru','Bangalore','Hyderabad','Pune','Mumbai','Delhi','Chennai','Noida','Gurugram','Gurgaon','United States','United Kingdom','London','Singapore','Germany','Canada']
     locations=[city for city in cities if re.search(r'\b'+re.escape(city.lower())+r'\b',text)]
     if locations:out['locations']=locations

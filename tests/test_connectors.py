@@ -366,7 +366,7 @@ def test_admin_health_exposes_completeness_without_leaking_to_session(tmp_path,m
     monkeypatch.setenv('JOBHUNT_DB',str(tmp_path/'admin.sqlite'))
     with TestClient(app,base_url=ORIGIN) as client:
         assert client.get('/api/session').json()['sources']==[]
-        r=client.post('/api/register',json={'email':'user@example.test','password':'Strong test password 123!','name':'Regular'},headers={'Origin':ORIGIN})
+        r=client.post('/api/register',json={'email':'user@example.test','password':'Strong test password 123!','password_confirm':'Strong test password 123!','name':'Regular','recovery_question':'nickname','recovery_answer':'Silver comet'},headers={'Origin':ORIGIN})
         assert r.status_code==200
         assert client.get('/api/admin/employers').status_code==403
         uid=client.get('/api/session').json()['user']['id']
