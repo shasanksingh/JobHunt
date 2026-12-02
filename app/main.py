@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse,FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from . import db,ai,parsing,sources,service,runtime,search_queue
-from .models import Credentials,AgentCreate,AgentConfirm,FilterConfirm,Filters,Message,JobStatus,Profile,AccountUpdate,EmployerSubmission,SubmissionReview
+from .models import Credentials,AgentCreate,AgentConfirm,FilterConfirm,Filters,Message,JobStatus,Profile,AccountUpdate,EmployerSubmission,SubmissionReview,Registration,RecoverySetup,PasswordRecovery,AdminPasswordReset
 
 ROOT=Path(__file__).resolve().parents[1]
 load_dotenv(ROOT/'.env')
@@ -35,7 +35,7 @@ async def lifespan(app):
     if tasks:await asyncio.gather(*tasks,return_exceptions=True)
 
 
-APP_VERSION='20261201.3'
+APP_VERSION='20261202.1'
 
 app=FastAPI(title='JobHunt',docs_url=None,redoc_url=None,openapi_url=None,lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=list({urlsplit(ORIGIN).hostname,'127.0.0.1','localhost'}))
@@ -70,7 +70,7 @@ def rate(request,key,limit=20,seconds=900):
 def user(request:Request):
     token=request.cookies.get(COOKIE,'')
     if not re.fullmatch(r'[A-Za-z0-9_-]{43}',token):raise HTTPException(401,'Sign in to continue.')
-    found=db.query("SELECT u.id,u.email,u.name,EXISTS(SELECT 1 FROM user_roles r WHERE r.user_id=u.id AND r.role='admin') AS is_admin FROM sessions s JOIN users u ON u.id=s.user_id WHERE token_hash=? AND expires>?",(db.digest(token),time.time()))
+    found=db.query("SELECT u.id,u.email,u.name,EXISTS(SELECT 1 FROM account_recovery a WHERE a.user_id=u.id) AS recovery_configured,EXISTS(SELECT 1 FROM user_roles r WHERE r.user_id=u.id AND r.role='admin') AS is_admin FROM sessions s JOIN users u ON u.id=s.user_id WHERE token_hash=? AND expires>?",(db.digest(token),time.time()))
     if not found:raise HTTPException(401,'Your session expired. Please sign in again.')
     return found[0]
 
@@ -131,15 +131,77 @@ async def recover_queue(person=Depends(user)):
 def session(request:Request):
     try:person=user(request)
     except HTTPException:person=None
-    return {'app_version':APP_VERSION,'user':person,'ai_available':ai.available(),'sources':[]}
+    return {'app_version':APP_VERSION,'user':person,'agent':db.public_agent(db.agent(person['id'])) if person else None,'ai_available':ai.available(),'sources':[]}
+
+
+@app.get('/api/recovery/questions')
+def recovery_questions():
+    from .auth import QUESTIONS
+    return {'questions':[{'id':key,'label':label} for key,label in QUESTIONS]}
 
 
 @app.post('/api/register')
-def register(data:Credentials,request:Request):
+def register(data:Registration,request:Request):
+    from .auth import normalize_answer
     rate(request,'register',6,3600);address=email(data.email);person={'id':db.uid(),'name':data.name,'email':address}
-    try:db.execute('INSERT INTO users VALUES(?,?,?,?,?)',(person['id'],address,data.name,db.password_hash(data.password),time.time()))
+    hashed=db.password_hash(data.password)
+    answer_hash=db.password_hash(normalize_answer(data.recovery_answer))
+    try:
+        with db.connection() as conn:
+            conn.execute('INSERT INTO users VALUES(?,?,?,?,?)',(person['id'],address,data.name,hashed,time.time()))
+            conn.execute('INSERT INTO account_recovery VALUES(?,?,?,?)',(person['id'],data.recovery_question,answer_hash,time.time()))
     except sqlite3.IntegrityError:raise HTTPException(409,'An account already exists for this email.') from None
     return with_session(person)
+
+
+@app.put('/api/account/recovery')
+def setup_recovery(data:RecoverySetup,request:Request,person=Depends(user)):
+    from .auth import normalize_answer
+    rate(request,'recovery-setup:'+person['id'],8,3600)
+    old=db.query('SELECT password FROM users WHERE id=?',(person['id'],))[0]['password']
+    if not db.password_check(data.current_password,old):raise HTTPException(400,'Current password is incorrect.')
+    hashed=db.password_hash(normalize_answer(data.recovery_answer))
+    with db.connection() as conn:
+        if not conn.execute('SELECT id FROM users WHERE id=? AND password=?',(person['id'],old)).fetchone():
+            raise HTTPException(409,'Account changed. Sign in and try again.')
+        conn.execute('INSERT INTO account_recovery VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET question=excluded.question,answer_hash=excluded.answer_hash,updated=excluded.updated',(person['id'],data.recovery_question,hashed,time.time()))
+    return {'ok':True}
+
+
+@app.post('/api/password/forgot')
+def forgot_password(data:PasswordRecovery,request:Request):
+    from .auth import normalize_answer,DUMMY_HASH,set_password
+    rate(request,'password-recovery',12,3600);address=email(data.email)
+    if not db.throttle('password-recovery-email:'+address,5,3600):raise HTTPException(429,'Too many recovery attempts. Please try again later.')
+    rows=db.query('SELECT u.id,u.password,a.question,a.answer_hash FROM users u JOIN account_recovery a ON a.user_id=u.id WHERE u.email=?',(address,))
+    row=rows[0] if rows else None
+    valid=db.password_check(normalize_answer(data.recovery_answer),row['answer_hash'] if row else DUMMY_HASH)
+    if not row or not valid or row['question']!=data.recovery_question:
+        raise HTTPException(400,'Recovery details could not be verified. Check your email, question and answer, or contact an administrator.')
+    hashed=db.password_hash(data.password)
+    with db.connection() as conn:
+        current=conn.execute('SELECT u.password,a.answer_hash FROM users u JOIN account_recovery a ON a.user_id=u.id WHERE u.id=?',(row['id'],)).fetchone()
+        if not current or current['password']!=row['password'] or current['answer_hash']!=row['answer_hash']:
+            raise HTTPException(409,'Recovery details changed. Start again.')
+        set_password(conn,row['id'],hashed,'recovery')
+    return {'ok':True}
+
+
+@app.post('/api/admin/password/reset')
+def admin_reset_password(data:AdminPasswordReset,request:Request,person=Depends(user)):
+    from .auth import set_password
+    if not person.get('is_admin'):raise HTTPException(403,'Administrator access is required.')
+    rate(request,'admin-password-reset:'+person['id'],8,3600)
+    old=db.query('SELECT password FROM users WHERE id=?',(person['id'],))[0]['password']
+    if not db.password_check(data.current_password,old):raise HTTPException(400,'Your current administrator password is incorrect.')
+    address=email(data.email);hashed=db.password_hash(data.password)
+    with db.connection() as conn:
+        if not conn.execute("SELECT u.id FROM users u JOIN user_roles r ON r.user_id=u.id WHERE u.id=? AND u.password=? AND r.role='admin'",(person['id'],old)).fetchone():
+            raise HTTPException(403,'Administrator access changed. Sign in again.')
+        target=conn.execute('SELECT id FROM users WHERE email=?',(address,)).fetchone()
+        if not target:raise HTTPException(404,'Account not found.')
+        set_password(conn,target['id'],hashed,'admin',person['id'])
+    return {'ok':True,'signed_out':target['id']==person['id']}
 
 
 @app.post('/api/login')
@@ -253,6 +315,8 @@ def confirm_profile(data:AgentConfirm,person=Depends(user)):
     if not item['resume_text'] or item['stage'] not in ['review','requirements','ready']:raise HTTPException(409,'Upload your resume first.')
     if any(len(skill)>80 or not skill for skill in data.profile.skills):raise HTTPException(400,'Each skill must contain 1 to 80 characters.')
     filters=item['filters'] or Filters(preferred_skills=data.profile.skills[:8]).model_dump(mode='json')
+    if data.profile.experience_years is not None and (item['profile'].get('experience_years')!=data.profile.experience_years or (filters.get('experience_min',0),filters.get('experience_max',6))==(0,6)):
+        filters={**filters,**parsing.experience_window(data.profile.experience_years)}
     messages=item['messages']+[{'role':'assistant','text':'Profile confirmed. What role are you looking for, where can you work, and how recently should jobs have been posted? You can describe your requirements here, then review the exact date and experience filters.'}]
     update(item,profile=data.profile.model_dump(),filters=filters,messages=messages[-30:],stage='requirements')
     return {'agent':db.public_agent(db.agent(person['id']))}
@@ -268,6 +332,12 @@ async def begin_search(item,request,person):
                 snapshot={k:item[k] for k in ['filters','profile']}
                 c.execute('INSERT INTO queue_outbox VALUES(?,?,NULL,?)',(run_id,time.time(),db.encode(snapshot)))
     except sqlite3.IntegrityError:raise HTTPException(409,'A search is already running.') from None
+    try:
+        await asyncio.to_thread(service.seed_index,item,run_id)
+    except service.SearchStopped:
+        return run_id
+    except (sqlite3.Error,ValueError,KeyError,TypeError):
+        pass  # Fresh scans can continue if the local index is unavailable or contains an old row.
     if runtime.queued():
         try:await search_queue.publish(run_id)
         except Exception:
@@ -299,6 +369,8 @@ async def chat(data:Message,request:Request,person=Depends(user)):
         if years and float(years[1])<=60:profile.experience_years=float(years[1]);profile.experience_evidence='Confirmed by you in chat.'
         elif not yes:raise HTTPException(400,'Tell me your total experience as a number, for example 2.1 years, or use Confirm profile below.')
         filters=item['filters'] or Filters(preferred_skills=profile.skills[:8]).model_dump(mode='json')
+        if profile.experience_years is not None:
+            filters={**filters,**parsing.experience_window(profile.experience_years)}
         messages.append({'role':'assistant','text':'Profile confirmed. What role, locations, experience range and posting window would you like? For example: GenAI Engineer in India, 1-3 years, posted in the last 7 days.'})
         update(item,profile=profile.model_dump(),filters=filters,messages=messages[-30:],stage='requirements')
         return {'agent':db.public_agent(db.agent(person['id']))}
@@ -314,7 +386,7 @@ async def chat(data:Message,request:Request,person=Depends(user)):
     try:
         filters=await ai.requirements(data.message,item['profile'],item['filters']) if data.use_ai else Filters.model_validate(parsing.basic_requirements(data.message,item['profile'],item['filters']))
         for key in filters.sources:sources.validate_source(key)
-    except ValueError as error:raise HTTPException(400,str(error)[:300]) from None
+    except ValueError:raise HTTPException(400,'Please review the role, posting window and experience range, then try again.') from None
     messages.append({'role':'assistant','text':filter_summary(filters),'kind':'proposal'})
     update(item,filters=filters.model_dump(mode='json'),messages=messages[-30:],stage='requirements')
     return {'agent':db.public_agent(db.agent(person['id']))}

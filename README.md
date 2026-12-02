@@ -167,3 +167,10 @@ Verified adapters include IDFC FIRST Bank (Phenom), HSBC public career pages, Bi
 The results contract includes independent current/history counters, including on saved-job and company-filter views. Older API replies fall back to their actual result count and show an unavailable history count instead of zero. Static assets use a versioned URL. Search overview explains historical filter exclusions and opens an individual company?s retained postings. Original publication dates are used; creation/update timestamps are not silently treated as posting timestamps.
 
 Public connector verification and current coverage limits: [CONNECTOR-COVERAGE.md](CONNECTOR-COVERAGE.md).
+
+
+### Account recovery and quick results
+
+Registration includes password confirmation, strength feedback and one of five recovery questions. Existing users can configure recovery in Profile & settings. Forgotten passwords can be reset using the registered question and answer; answers are stored as salted hashes. Administrators can reset an account after entering their own current password. Resets revoke the target account's sessions and preserve its jobs and profile.
+
+Searches show strict matches from the recent employer index before a full refresh. Common role/date/experience changes use fast local parsing; complex AI requests have a bounded fallback and always produce filters for review. Confirming 2.2 years proposes a 1?3-year range with exact candidate compatibility. See DEPLOYMENT.md for the schema-4 migration required before deploying this update.

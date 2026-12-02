@@ -14,6 +14,7 @@ SEARCH_SLOTS=asyncio.Semaphore(3)
 
 def store_jobs(jobs,as_of):
     rows=[(j['id'],j['source'],j['source_id'],db.encode(j),as_of,as_of) for j in jobs if not j.get('needs_details') and j.get('description')]
+    if not rows:return
     with db.connection(transactional=False) as c:
         c.executemany('INSERT INTO jobs(id,source,source_id,data,first_seen,last_seen) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,last_seen=MAX(jobs.last_seen,excluded.last_seen)',rows)
 
@@ -57,35 +58,81 @@ def _schedule_boards(keys,filters):
     return cached_keys,live_keys,deferred_keys
 
 
-async def search(agent,run_id,lease_owner=None):
-    filters=Filters.model_validate(agent['filters']);profile=candidate_profile(agent['profile'],agent.get('resume_text',''));matched={};rejections={};rejected=Counter()
+def selected_sources(filters):
     keys=list(dict.fromkeys(([k for k,n in sources.connected_boards()] if filters.source_scope=='all' else [])+filters.sources))
     if filters.companies:
         from .matching import company_key
         keys=[k for k in keys if k=='headcount:public' or any(company_key(c) in company_key(sources.NAMES.get(k,k.split(':')[1])) for c in filters.companies)]
+    return keys
+
+
+def recent_index(filters,keys):
+    """Read relevant verified rows once; final matching still applies every exact filter."""
+    if not keys:return []
+    from datetime import timedelta
+    # Broad SQL cutoff only trims obviously old rows. Exact dates/timezones are checked by evaluate_job.
+    cutoff=(datetime.now(timezone.utc)-timedelta(days=filters.lookback_days+2)).isoformat()
+    if filters.date_mode=='range' and filters.date_from:
+        cutoff=(datetime.combine(filters.date_from,datetime.min.time(),tzinfo=timezone.utc)-timedelta(days=2)).isoformat()
+    return db.query("SELECT data,last_seen FROM jobs WHERE source IN ("+','.join('?' for _ in keys)+") AND last_seen>? AND (julianday(json_extract(data,'$.published_at')) IS NULL OR julianday(json_extract(data,'$.published_at'))>=julianday(?))",(*keys,time.time()-86400,cutoff))
+
+
+def write_matches(agent_id,run_id,rows,lease_owner=None):
+    if not rows:return
+    with db.connection() as c:
+        if not c.execute("SELECT id FROM runs WHERE id=? AND agent_id=? AND status='running'",(run_id,agent_id)).fetchone():raise SearchStopped()
+        if lease_owner and not c.execute('SELECT owner FROM search_leases WHERE run_id=? AND owner=? AND expires>?',(run_id,lease_owner,time.time())).fetchone():raise SearchStopped()
+        c.executemany('INSERT INTO matches(agent_id,job_id,run_id,score,reasons) VALUES(?,?,?,?,?) ON CONFLICT(agent_id,job_id) DO UPDATE SET run_id=excluded.run_id,score=excluded.score,reasons=excluded.reasons',rows)
+
+
+def seed_index(agent,run_id):
+    """Expose strict index matches before queue startup, without waiting for employer scans."""
+    filters=Filters.model_validate(agent['filters']);profile=candidate_profile(agent['profile'],agent.get('resume_text',''))
+    matches={}
+    for row in recent_index(filters,selected_sources(filters)):
+        job=json.loads(row['data'])
+        if job.get('needs_details') or not job.get('description'):continue
+        result,_=evaluate_job(job,filters,profile)
+        if result:
+            score,why=result
+            matches[job['apply_url']]=(agent['id'],job['id'],run_id,score,db.encode(why))
+    write_matches(agent['id'],run_id,list(matches.values()))
+    return len(matches)
+
+
+async def search(agent,run_id,lease_owner=None):
+    filters=Filters.model_validate(agent['filters']);profile=candidate_profile(agent['profile'],agent.get('resume_text',''));matched={};rejections={};rejected=Counter()
+    keys=selected_sources(filters)
     summary={'stage':'queued','boards_done':0,'boards_total':len(keys),'attempted':0,'completed':0,'partial':0,'unknown':0,'deferred':0,'unavailable':0,'fetched':0,'shortlisted':0,'matched':0,'date_unknown':0,'cached_boards':0,'live_boards':0,'errors':[],'sources':[],'activity':[],'excluded':{},'coverage':'Connected public employer feeds and indexed-board discovery. Coverage is bounded; blocked, private and unindexed listings can be missing.'}
-    def ensure_active():
+    last_check=0.0;last_progress=0.0;persisted={};persist_lock=asyncio.Lock()
+    async def ensure_active(force=False):
+        nonlocal last_check
+        if not force and time.monotonic()-last_check<1:return
         if lease_owner:
-            if not search_queue.active(run_id,lease_owner):raise SearchStopped()
-        elif not db.query("SELECT id FROM runs WHERE id=? AND status='running'",(run_id,)):
-            raise SearchStopped()
-    def finish(status):
-        ensure_active()
+            active=await asyncio.to_thread(search_queue.active,run_id,lease_owner)
+        else:active=await asyncio.to_thread(db.query,"SELECT id FROM runs WHERE id=? AND status='running'",(run_id,))
+        if not active:raise SearchStopped()
+        last_check=time.monotonic()
+    async def finish(status):
+        await ensure_active(force=True)
         sql="UPDATE runs SET status=?,summary=?,finished=? WHERE id=? AND status='running'"
         args=(status,db.encode(summary),time.time(),run_id)
         if lease_owner:
             sql+=' AND EXISTS(SELECT 1 FROM search_leases WHERE run_id=runs.id AND owner=? AND expires>?)'
             args+= (lease_owner,time.time())
-        db.execute(sql,args)
+        await asyncio.to_thread(db.execute,sql,args)
     def reject(job,reason):
         rejections[job['id']]=reason
-    def progress(text=None):
-        ensure_active()
-        if lease_owner:
-            if not db.execute('UPDATE search_leases SET expires=? WHERE run_id=? AND owner=? AND expires>?',(time.time()+search_queue.LEASE_SECONDS,run_id,lease_owner,time.time())):raise SearchStopped()
+    async def progress(text=None,force=False):
+        nonlocal last_progress
         if text:summary['activity']=(summary['activity']+[{'text':text}])[-100:]
         summary['matched']=len(matched);summary['excluded']=dict(Counter(rejections.values()))
-        db.execute("UPDATE runs SET summary=? WHERE id=? AND status='running'",(db.encode(summary),run_id))
+        if not force and time.monotonic()-last_progress<1:return
+        last_progress=time.monotonic()
+        await ensure_active()
+        if lease_owner:
+            if not await asyncio.to_thread(db.execute,'UPDATE search_leases SET expires=? WHERE run_id=? AND owner=? AND expires>?',(time.time()+search_queue.LEASE_SECONDS,run_id,lease_owner,time.time())):raise SearchStopped()
+        await asyncio.to_thread(db.execute,"UPDATE runs SET summary=? WHERE id=? AND status='running'",(db.encode(summary),run_id))
     def accept(job):
         if job.get('description'):job['experience']=experience(job['description'])
         result,why=evaluate_job(job,filters,profile)
@@ -93,24 +140,29 @@ async def search(agent,run_id,lease_owner=None):
         score,explanation=result
         rejections.pop(job['id'],None)
         matched[job['apply_url']]=(job,score,explanation)
-    def persist():
-        # Claim/status check and match writes share a short transaction.
-        with db.connection() as c:
-            if not c.execute("SELECT id FROM runs WHERE id=? AND status='running'",(run_id,)).fetchone():raise SearchStopped()
-            if lease_owner and not c.execute('SELECT owner FROM search_leases WHERE run_id=? AND owner=? AND expires>?',(run_id,lease_owner,time.time())).fetchone():raise SearchStopped()
-            rows=[(agent['id'],job['id'],run_id,score,db.encode(why)) for job,score,why in matched.values()]
-            c.executemany('INSERT INTO matches(agent_id,job_id,run_id,score,reasons) VALUES(?,?,?,?,?) ON CONFLICT(agent_id,job_id) DO UPDATE SET run_id=excluded.run_id,score=excluded.score,reasons=excluded.reasons',rows)
+    async def persist():
+        # Only changed matches are written; cancellation and worker ownership remain transactionally fenced.
+        async with persist_lock:
+            changed={job['id']:(score,db.encode(why)) for job,score,why in matched.values() if persisted.get(job['id'])!=(score,db.encode(why))}
+            rows=[(agent['id'],identity,run_id,score,why) for identity,(score,why) in changed.items()]
+            if rows:
+                await asyncio.to_thread(write_matches,agent['id'],run_id,rows,lease_owner)
+                persisted.update(changed)
 
     try:
         async with SEARCH_SLOTS:
             search_started=time.monotonic()
-            progress('Searching the recent employer index with your exact date, location and experience filters.')
-            for index,row in enumerate(db.query("SELECT data FROM jobs WHERE last_seen>? ORDER BY json_extract(data,'$.published_at') DESC",(time.time()-86400,))):
+            await progress('Searching the recent employer index with your exact date, location and experience filters.')
+            indexed=await asyncio.to_thread(recent_index,filters,keys)
+            detail_cache={}
+            for index,row in enumerate(indexed):
                 job=json.loads(row['data'])
+                detail_cache[job['id']]=row
                 if job['source'] in keys and not job.get('needs_details'):accept(job)
-                if matched and index%100==0:persist();progress();await asyncio.sleep(0)
-            if matched:persist();progress(f'{len(matched)} matches from recently verified employer data are available while refresh continues.')
-            cached_keys,live_keys,deferred_keys=_schedule_boards(keys,filters)
+                if matched and index%100==0:await persist();await progress();await asyncio.sleep(0)
+            if matched:await persist();await progress(f'{len(matched)} matches from recently verified employer data are available while refresh continues.')
+            cached_keys,live_keys,deferred_keys=await asyncio.to_thread(_schedule_boards,keys,filters)
+            detail_blocked={r['job_id'] for r in await asyncio.to_thread(db.query,'SELECT job_id FROM detail_backoff WHERE retry_at>?',(time.time(),))}
             for dk,reason in deferred_keys:
                 name=sources.NAMES.get(dk,dk.split(':')[1] if ':' in dk else dk)
                 summary['deferred']+=1;summary['boards_done']+=1
@@ -122,8 +174,8 @@ async def search(agent,run_id,lease_owner=None):
                 async def board(key):
                     prov=key.split(':',1)[0]
                     prov_sem=provider_limits.get(prov,default_provider_limit)
-                    async with board_limit,prov_sem:
-                        ensure_active()
+                    async with prov_sem,board_limit:
+                        await ensure_active()
                         summary['attempted']+=1
                         name=sources.NAMES.get(key,key.split(':')[1]);pending={}
                         async def process():
@@ -148,11 +200,11 @@ async def search(agent,run_id,lease_owner=None):
                                 accepted,why=filter_job(job,pre,profile,skip_date=not bool(job.get('published_at')))
                                 if not accepted:reject(job,why[0]);continue
                                 if job.get('needs_details') or job['source'].startswith('greenhouse:') and not job.get('published_at'):
-                                    if not source_cache.details(job):
-                                        if source_cache.blocked(job):reject(job,'Details temporarily unverified; retry deferred.');continue
+                                    if not source_cache.details(job,detail_cache):
+                                        if job['id'] in detail_blocked:reject(job,'Details temporarily unverified; retry deferred.');continue
                                         candidates.append(job);continue
                                 accept(job)
-                            persist();progress(f'{name}: {len(jobs)} listings read'+(' from fresh cache.' if cached else ' from the employer.'))
+                            await persist();await progress(f'{name}: {len(jobs)} listings read'+(' from fresh cache.' if cached else ' from the employer.'))
                             summary['shortlisted']+=len(candidates)
                             budget=100;detail_failures=0
                             if len(candidates)>budget:
@@ -167,27 +219,27 @@ async def search(agent,run_id,lease_owner=None):
                                     try:
                                         await asyncio.wait_for(sources.enrich_date(client,job),timeout=10)
                                         if job.get('needs_details'):detail_failures+=1;reject(job,'Job details could not be verified.');return
-                                        store_jobs([job],time.time());accept(job);pending.pop(job['id'],None)
-                                        if len(matched)%5==0:persist();progress()
+                                        await asyncio.to_thread(store_jobs,[job],time.time());detail_cache[job['id']]={'data':db.encode(job),'last_seen':time.time()};accept(job);pending.pop(job['id'],None)
+                                        if len(matched)%5==0:await persist();await progress()
                                     except asyncio.CancelledError:raise
                                     except (httpx.HTTPError,ValueError,KeyError,TypeError,TimeoutError):
-                                        detail_failures+=1;source_cache.defer(job);pending.pop(job['id'],None);reject(job,'Job details could not be verified.')
+                                        detail_failures+=1;await asyncio.to_thread(source_cache.defer,job);pending.pop(job['id'],None);reject(job,'Job details could not be verified.')
                             await asyncio.gather(*(detail(j) for j in candidates[:budget]))
                             if detail_failures and comp=='complete':comp='partial'
-                            persist()
+                            await persist()
                             summary[{'complete':'completed','partial':'partial'}.get(comp,'unknown')]+=1
                             summary['sources'].append({'source':key,'name':name,'status':'ok','completeness':comp,'authoritative_total':auth_total,'fetched':len(jobs),'cached':cached,'as_of':as_of})
                         try:
                             await asyncio.wait_for(process(),timeout=40)
                         except asyncio.CancelledError:raise
                         except (httpx.HTTPError,ValueError,KeyError,TypeError,TimeoutError) as error:
-                            for job in pending.values():source_cache.defer(job,60)
+                            for job in pending.values():await asyncio.to_thread(source_cache.defer,job,60)
                             cat,code=source_cache.categorize_error(error)
                             msg=f'Employer source returned HTTP {code}; retry backoff applies.' if code else str(error)[:240] if isinstance(error,ValueError) else 'Employer source timed out or could not be read. Other sources continue.'
                             summary['unavailable']+=1
                             summary['errors'].append({'source':key,'message':msg});summary['sources'].append({'source':key,'name':name,'status':'unavailable','failure_category':cat,'completeness':'unknown','fetched':0})
                         finally:
-                            summary['boards_done']+=1;persist();progress()
+                            summary['boards_done']+=1;await persist();await progress()
                 async def discover_more():
                     if not filters.discover_companies:return
                     try:
@@ -201,12 +253,10 @@ async def search(agent,run_id,lease_owner=None):
                         await asyncio.gather(*(board(k) for k in new))
                     except asyncio.CancelledError:raise
                     except (TimeoutError,httpx.HTTPError):summary['errors'].append({'source':'discovery','message':'Discovery timed out; employer scans continued independently.'})
-                summary['stage']='fetching';progress(f'Checking {len(keys)} employer feeds concurrently. Cached boards are reused for 10 minutes.')
-                if cached_keys:
-                    await asyncio.gather(*(board(k) for k in cached_keys))
+                summary['stage']='fetching';await progress(f'Checking {len(keys)} employer feeds concurrently. Cached boards are reused for 10 minutes.')
                 fast_providers={'greenhouse','ashby','lever','keka','amazon','headcount'}
                 fast_queue=asyncio.Queue();slow_queue=asyncio.Queue()
-                for k in live_keys:
+                for k in cached_keys+live_keys:
                     (fast_queue if (k.split(':',1)[0] in fast_providers or k=='career:infosys') else slow_queue).put_nowait(k)
                 async def worker(q):
                     while not q.empty():
@@ -231,8 +281,9 @@ async def search(agent,run_id,lease_owner=None):
                             summary['sources'].append({'source':k,'name':name,'status':'deferred','reason':'budget','completeness':'unknown','fetched':0})
                     summary['errors'].append({'source':'search','message':'Some slower employer feeds were deferred under the search budget; verified results are retained.'})
             status='complete' if matched or any(s['status']=='ok' for s in summary['sources']) else 'failed'
-            summary['stage']='complete' if status=='complete' else 'failed';persist();progress(f'Finished: {len(matched)} verified matches. Location, dates and experience filters were kept; related AI/ML roles are labelled separately.')
-            finish(status)
+            summary['stage']='complete' if status=='complete' else 'failed';await persist();await progress(f'Finished: {len(matched)} verified matches. Location, dates and experience filters were kept; related AI/ML roles are labelled separately.')
+            await progress(force=True)
+            await finish(status)
     except SearchStopped:
         return
     except asyncio.CancelledError:
@@ -240,8 +291,8 @@ async def search(agent,run_id,lease_owner=None):
         summary['stage']='cancelled'
         db.execute("UPDATE runs SET status='cancelled',summary=?,finished=? WHERE id=? AND status='running'",(db.encode(summary),time.time(),run_id));raise
     except Exception:
-        summary['stage']='complete' if matched else 'failed';summary['errors'].append({'source':'search','message':'Refresh reached its time budget. Verified partial matches are retained; coverage is incomplete.'});persist();progress()
-        finish('complete' if matched else 'failed')
+        summary['stage']='complete' if matched else 'failed';summary['errors'].append({'source':'search','message':'Refresh reached its time budget. Verified partial matches are retained; coverage is incomplete.'});await persist();await progress()
+        await finish('complete' if matched else 'failed')
     finally:
         if not lease_owner:TASKS.pop(agent['id'],None)
 

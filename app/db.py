@@ -10,7 +10,7 @@ import uuid
 from . import runtime
 
 ROOT=Path(__file__).resolve().parents[1]
-SCHEMA_VERSION='3'
+SCHEMA_VERSION='4'
 
 
 def db_path():
@@ -43,8 +43,10 @@ def check_schema():
         raise RuntimeError(f'Database schema needs updating to version {SCHEMA_VERSION}. Run tools/deploy_db.py init before deployment.')
     try:
         query('SELECT 1 FROM source_health LIMIT 1')
+        query('SELECT 1 FROM account_recovery LIMIT 1')
+        query('SELECT 1 FROM password_events LIMIT 1')
     except sqlite3.Error:
-        raise RuntimeError(f'Database schema is missing source_health. Run tools/deploy_db.py init before deployment.') from None
+        raise RuntimeError(f'Database schema is missing required tables. Run tools/deploy_db.py init before deployment.') from None
 
 
 def init(interrupt_runs=True):
@@ -70,6 +72,9 @@ def init(interrupt_runs=True):
         CREATE INDEX IF NOT EXISTS submissions_status ON employer_submissions(status,created);
         CREATE TABLE IF NOT EXISTS search_leases(run_id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE,owner TEXT NOT NULL,expires REAL NOT NULL,attempts INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS queue_outbox(run_id TEXT PRIMARY KEY REFERENCES runs(id) ON DELETE CASCADE,created REAL NOT NULL,delivered REAL,snapshot TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS account_recovery(user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,question TEXT NOT NULL,answer_hash TEXT NOT NULL,updated REAL NOT NULL);
+        CREATE TABLE IF NOT EXISTS password_events(id TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,actor_id TEXT REFERENCES users(id) ON DELETE SET NULL,method TEXT NOT NULL,created REAL NOT NULL);
+        CREATE INDEX IF NOT EXISTS jobs_source_seen ON jobs(source,last_seen);
         CREATE TABLE IF NOT EXISTS source_health(source_key TEXT PRIMARY KEY,identity_verified INTEGER NOT NULL DEFAULT 0,listing_detail_verified INTEGER NOT NULL DEFAULT 0,crawl_completeness TEXT NOT NULL DEFAULT 'unknown',failure_category TEXT,publication_date_available INTEGER,last_verified_at REAL,last_attempt_at REAL,observed_count INTEGER NOT NULL DEFAULT 0,authoritative_total INTEGER,notices TEXT NOT NULL DEFAULT '[]');
 
 

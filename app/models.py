@@ -1,6 +1,6 @@
 from datetime import date
 from typing import Literal
-from pydantic import BaseModel, Field, ConfigDict, model_validator
+from pydantic import BaseModel, Field, ConfigDict, model_validator, field_validator
 
 
 class Model(BaseModel):
@@ -55,6 +55,65 @@ class Credentials(Model):
     email: str = Field(min_length=5, max_length=254)
     password: str = Field(min_length=12, max_length=256)
     name: str = Field(default='Job seeker', min_length=2, max_length=80)
+
+
+RecoveryQuestion = Literal['nickname', 'teacher', 'trip', 'friend', 'concert']
+
+
+class NewPassword(Model):
+    password: str = Field(min_length=12, max_length=256)
+    password_confirm: str = Field(min_length=12, max_length=256)
+
+    @model_validator(mode='after')
+    def matching_passwords(self):
+        if self.password != self.password_confirm:
+            raise ValueError('Passwords do not match.')
+        from .auth import validate_password
+        validate_password(self.password)
+        return self
+
+
+class Registration(Credentials, NewPassword):
+    recovery_question: RecoveryQuestion
+    recovery_answer: str = Field(min_length=4, max_length=256)
+
+    @field_validator('recovery_answer')
+    @classmethod
+    def valid_answer(cls,value):
+        from .auth import normalize_answer
+        return normalize_answer(value)
+
+
+
+class RecoverySetup(Model):
+    current_password: str = Field(min_length=1, max_length=256)
+    recovery_question: RecoveryQuestion
+    recovery_answer: str = Field(min_length=4, max_length=256)
+
+    @field_validator('recovery_answer')
+    @classmethod
+    def valid_answer(cls,value):
+        from .auth import normalize_answer
+        return normalize_answer(value)
+
+
+
+class PasswordRecovery(NewPassword):
+    email: str = Field(min_length=5, max_length=254)
+    recovery_question: RecoveryQuestion
+    recovery_answer: str = Field(min_length=4, max_length=256)
+
+    @field_validator('recovery_answer')
+    @classmethod
+    def valid_answer(cls,value):
+        from .auth import normalize_answer
+        return normalize_answer(value)
+
+
+
+class AdminPasswordReset(NewPassword):
+    email: str = Field(min_length=5, max_length=254)
+    current_password: str = Field(min_length=1, max_length=256)
 
 
 class Message(Model):

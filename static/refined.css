@@ -10,3 +10,29 @@ body{background:#f5f7fa;color:#203047}.rail{background:#fff;border-right:1px sol
 .results-tools{display:flex;align-items:center;gap:8px;margin-left:auto}.refresh-jobs{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #cbdcf3;border-radius:8px;padding:8px 11px;min-height:36px;background:#edf4ff;color:#2a63af;font-size:.8125rem;white-space:nowrap}.refresh-jobs svg{height:16px;width:16px;flex-shrink:0}.refresh-jobs:hover{background:#deebff}.refresh-jobs[aria-busy=true] svg{animation:refresh-spin 1.3s linear infinite}.refresh-jobs:disabled{opacity:.65;cursor:progress}.results-heading{flex-wrap:wrap;gap:10px}@keyframes refresh-spin{to{transform:rotate(360deg)}}
 @media(max-width:760px){.results-heading h2{flex:1;min-width:100px}.results-tools{gap:6px}.results-tools .sort{max-width:112px;font-size:.75rem}.refresh-jobs{padding:7px 9px;font-size:.75rem;min-height:34px}.refresh-jobs svg{height:14px;width:14px}}
 @media(prefers-reduced-motion:reduce){.refresh-jobs[aria-busy=true] svg{animation:none}}
+
+/* Account security */
+#auth-dialog,#settings-dialog{max-height:90dvh;overflow-y:auto}
+.password-control{display:flex;align-items:center;gap:.5rem;position:relative}
+.password-control input{width:100%;min-width:0;padding-right:4.2rem}
+.password-control button{position:absolute;right:.8rem;font-size:.875rem;color:#2459b7}
+.password-meter{width:100%;height:.65rem;margin:.45rem 0 .2rem;accent-color:#2563eb}
+.password-meter::-webkit-meter-bar{background:#e7edf5;border:0;border-radius:1rem}
+.password-meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#3b82f6,#138b71);border-radius:1rem}
+.auth-form .field small{display:block;font-size:.875rem;line-height:1.5;color:#52657e;margin-top:.3rem}
+.forgot-link{align-self:flex-end}.security-section{border-top:1px solid #dce5f2;margin-top:1.6rem;padding-top:1.3rem}
+.security-section h3{font-size:1.1rem;margin:0 0 .5rem}.security-section p{font-size:.95rem;line-height:1.6;color:#52657e}
+.admin-security summary{font-weight:650;color:#203b60;cursor:pointer;padding:.4rem 0}.auth-form .button.primary{min-height:44px}
+
+/* Immediate feedback and a compact agent execution view. */
+.button,.nav-button,.mode-switch button,.account-trigger{touch-action:manipulation;transition:background .15s,box-shadow .15s,transform .12s}
+button:active,.button:active{transform:translateY(1px)}button[aria-busy="true"],.is-working{cursor:progress;opacity:.75}
+.is-working::after{content:"";display:inline-block;width:.8rem;height:.8rem;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-left:.4rem;animation:jobhunt-spin .7s linear infinite}
+@keyframes jobhunt-spin{to{transform:rotate(360deg)}}
+.agent-execution{display:flex;flex-wrap:wrap;gap:.5rem 1rem;list-style:none;margin:.75rem 0;padding:0;font-size:.875rem;color:#6b7b91}
+.agent-execution li{display:flex;gap:.4rem;align-items:center}.agent-execution li span{display:grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:50%;background:#edf2f8}
+.agent-execution .complete{color:#18735f}.agent-execution .complete span{background:#e6f4ee}.agent-execution .active{color:#2356af;font-weight:600}.agent-execution .active span{background:#e8f0ff}
+.typing span{font-size:.875rem;color:#536b8a;margin-left:.4rem}.chat-form,.chat-content,.results-column{min-width:0}.results-tools{flex-wrap:wrap;gap:.5rem}
+.company-history-strip{display:none}.auth-form select{width:100%;max-width:100%;white-space:normal}
+@media(max-width:760px){.agent-execution{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}.activity-card{padding:1rem}.results-heading{gap:.8rem;align-items:flex-start}.results-tools .button{min-height:44px}.dialog-inner{padding:1.1rem}}
+@media(prefers-reduced-motion:reduce){.is-working::after{animation:none}.button,.nav-button,.mode-switch button{transition:none}}
