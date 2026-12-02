@@ -1,10 +1,10 @@
 # Allowlist: local resumes, account databases, backups and secrets never ship.
 **
-!app/
+!app
 !app/**
-!static/
+!static
 !static/**
-!data/
+!data
 !data/**
 !requirements.txt
 !requirements.lock
@@ -14,3 +14,12 @@ app/**/__pycache__/
 app/**/*.pyc
 
 !uv.lock
+
+# Keep private/generated files excluded even inside an allowed directory.
+**/.env*
+**/*.sqlite*
+**/*.db
+**/*.log
+**/__pycache__
+**/__pycache__/**
+**/*.pyc
