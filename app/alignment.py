@@ -52,6 +52,11 @@ def assess(job,filters,profile):
     genai_resume=bool(categories&GENAI)
     if genai_resume and re.search(FUNCTION_MISMATCH,job['title'],re.I):
         return None,'Primary role is outside your documented GenAI application-development background.'
+    # A GenAI paragraph does not replace an explicitly named primary stack.
+    specializations={'ABAP':r'\babap\b','COBOL':r'\bcobol\b','Go':r'\b(?:go|golang)\b','TypeScript':r'\btypescript\b','Node.js':r'\bnode\.?js\b','C++':r'(?<!\w)c\+\+(?!\w)','C#':r'(?<!\w)c#(?!\w)'}
+    named=[name for name,pattern in specializations.items() if re.search(pattern,job['title'],re.I)]
+    if has_resume and named and not any(any(has_term(tool,name) or name=='Go' and tool.lower()=='golang' for tool in profile['_alignment_tools']) for name in named):
+        return None,'The primary stack named in the job title is not documented in your resume: '+', '.join(named)+'.'
     sentences=relevant_sentences(job.get('description',''))
     duties=[];job_categories=set()
     for sentence in sentences:

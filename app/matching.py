@@ -133,8 +133,8 @@ def related_role_evidence(job,roles):
 
 
 def evaluate_job(job,filters,profile,skip_date=False):
-    from .parsing import experience
-    if job.get('description'):job['experience']=experience(job['description'])
+    from .parsing import job_experience
+    job['experience']=job_experience(job)
     okay,why=filter_job(job,filters,profile,skip_date=skip_date)
     related=None
     if not okay and filters.include_related and why==['Role does not match the selected titles.']:
@@ -148,7 +148,7 @@ def evaluate_job(job,filters,profile,skip_date=False):
     skills=[s for s in profile.get('skills',[]) if s.lower() not in ['ai','genai','generative ai','artificial intelligence']]
     if filters.compatible_only and skills and not any(has_term(job.get('description',''),s) for s in skills):
         return None,['No documented technical skill overlap with your resume.']
-    senior_scope=bool(re.search(r'\bdirector\b|\bvice president\b|\bchief\b|\bhead of\b|\bexpert\b|\barchitect\b|\blead\b|\bsenior\s+(?:technical\s+)?specialist|\b(?:principal|staff)\s+(?:engineer|architect|scientist)',job['title'],re.I))
+    senior_scope=bool(re.search(r'\bdirector\b|\bvice president\b|\bchief\b|\bhead of\b|\bexpert\b|\barchitect\b|\blead\b|\bsenior\b|\bprincipal\b|\bstaff\b',job['title'],re.I))
     if filters.compatible_only and profile.get('experience_years',100)<4 and senior_scope and (job['experience']['min'] is None or job['experience']['kind']=='preferred'):
         return None,['Senior leadership or specialist role has no compatible junior experience range; review separately.']
     from .alignment import assess

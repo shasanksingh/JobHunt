@@ -35,7 +35,7 @@ async def lifespan(app):
     if tasks:await asyncio.gather(*tasks,return_exceptions=True)
 
 
-APP_VERSION='20261203.1'
+APP_VERSION='20261203.2'
 
 app=FastAPI(title='JobHunt',docs_url=None,redoc_url=None,openapi_url=None,lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=list({urlsplit(ORIGIN).hostname,'127.0.0.1','localhost'}))

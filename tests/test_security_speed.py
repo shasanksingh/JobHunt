@@ -317,3 +317,37 @@ def test_zoho_embedded_job_detail_identity_and_closed_guard(monkeypatch):
     monkeypatch.setattr(zoho.portal_support,'page',page)
     with pytest.raises(ValueError):asyncio.run(zoho.detail(None,job))
     rows[0]['Opportunity_Type']='Filled';assert zoho.job_record('zoho:execo',rows[0]) is None
+
+
+@pytest.mark.parametrize('title,body,minimum',[
+    ('Platform Engineering Specialist (3-7 Yrs)','3-7 years of cloud-native development. Build RAG tools in Python.',3),
+    ('Senior Platform Engineer (7-12 Yrs)','6-12 years of cloud-native development. Build RAG tools in Python.',7),
+    ('AI Engineer (3\u20137 yrs)','Build RAG tools in Python.',3),
+    ('AI Engineer (3\u20147 YOE)','Build RAG tools in Python.',3),
+])
+def test_title_and_cloud_native_years_are_mandatory(title,body,minimum):
+    from app.parsing import job_experience
+    from app.matching import evaluate_job
+    job=index_job('specialist',title);job['description']=body
+    assert job_experience(job)['min']==minimum
+    profile={'skills':['Python','RAG','LangGraph'],'experience_years':2.2}
+    f=Filters(roles=['GenAI Engineer'],resume_match=True,compatible_only=True,experience_min=1,experience_max=3)
+    assert evaluate_job(job,f,profile)[0] is None
+
+
+@pytest.mark.parametrize('title',['Principal Data Systems Software Engineer','Senior Application Engineer','Staff AI Engineer'])
+def test_unverified_senior_scope_is_not_a_junior_match(title):
+    from app.matching import evaluate_job
+    job=index_job('senior',title);job['description']='Build RAG applications in Python and FastAPI. Design multi-agent workflows with LangGraph.'
+    profile={'skills':['Python','RAG','LangGraph','FastAPI'],'experience_years':2.2}
+    f=Filters(roles=['GenAI Engineer'],resume_match=True,compatible_only=True,experience_min=1,experience_max=3)
+    assert evaluate_job(job,f,profile)[0] is None
+
+
+def test_primary_specialist_stack_requires_resume_evidence():
+    from app.alignment import assess,candidate_profile
+    job=index_job('abap','Application Engineer - ABAP OO')
+    profile={'skills':['Python','RAG','LangGraph','FastAPI'],'experience_years':2.2}
+    f=Filters(roles=['GenAI Engineer'],resume_match=True)
+    assert assess(job,f,candidate_profile(profile))[1]
+    assert assess(job,f,candidate_profile({**profile,'skills':profile['skills']+['ABAP']}))[1] is None

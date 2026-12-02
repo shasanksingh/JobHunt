@@ -53,12 +53,12 @@ def basic_profile(text):
 
 def experience(text):
     candidates=[]
-    for match in re.finditer(r'(?P<lo>\d{1,2}(?:\.\d+)?)\s*(?:(?:-|–|—|to)\s*(?P<hi>\d{1,2}(?:\.\d+)?)(?P<upper_plus>\+)?|(?P<plus>\+))?\s*(?:years?|yrs?)\b',text,re.I):
+    for match in re.finditer(r'(?P<lo>\d{1,2}(?:\.\d+)?)\s*(?:(?:-|\u2013|\u2014|to)\s*(?P<hi>\d{1,2}(?:\.\d+)?)(?P<upper_plus>\+)?|(?P<plus>\+))?\s*(?:years?|yrs?)\b',text,re.I):
         start=max(0,text.rfind('\n',0,match.start())+1);end=text.find('\n',match.end());end=end if end>=0 else min(len(text),match.end()+150)
         quote=text[start:end].strip()[:500]
         near=text[max(start,match.start()-60):min(end,match.end()+120)]
         suffix_context=text[match.end():min(end,match.end()+140)]
-        domain_tenure=bool(re.match(r'\s+(?:in|of)\s+(?:data |software |platform |cloud |devops|engineering|develop|architect|python|java|machine learning|ai\b|ml\b|leading|building|designing|managing)',suffix_context,re.I))
+        domain_tenure=bool(re.match(r'\s+(?:in|of)\s+(?:data |software |platform |cloud[- ]native |cloud |devops|engineering|develop|architect|python|java|machine learning|ai\b|ml\b|leading|building|designing|managing)',suffix_context,re.I))
         standalone=quote.strip(' \t-\u2022*')==match.group(0).strip()
         if not re.search(r'experience|background|working|professional',near,re.I) and not domain_tenure and not standalone:continue
         if re.search(r'our (?:company|business)|company (?:has|with)|business for|serving (?:customers|clients)|loyalty subscription|over \d[\d,]* (?:customers|members)|founded|established|in business|years? (?:of history|of heritage|of excellence|in operation)',quote,re.I) and not re.search(r'you (?:have|bring)|candidate|qualifications|requirements|years? of (?:professional|relevant|work|industry|hands.on) experience',near,re.I):continue
@@ -78,6 +78,22 @@ def experience(text):
     if not candidates:return {'min':None,'max':None,'kind':'unspecified','evidence':''}
     _,lo,hi,kind,quote=max(candidates,key=lambda item:(item[0][0],item[1],item[0][1]))
     return {'min':lo,'max':hi,'kind':kind,'evidence':quote}
+
+
+
+def job_experience(job):
+    """Combine body requirements with explicit years in an employer's job title."""
+    body=experience(job.get('description',''))
+    title=job.get('title','')
+    candidates=[body] if body['min'] is not None else []
+    pattern=r'\d{1,2}(?:\.\d+)?\s*(?:(?:-|\u2013|\u2014|to)\s*\d{1,2}(?:\.\d+)?\+?|\+)?\s*(?:years?|yrs?|yoe)\b'
+    for match in re.finditer(pattern,title,re.I):
+        parsed=experience(re.sub(r'yoe\b','years',match.group(0),flags=re.I))
+        if parsed['min'] is not None:
+            candidates.append({**parsed,'kind':'required','evidence':title[:500]})
+    if not candidates:return body
+    mandatory=[item for item in candidates if item['kind']!='preferred']
+    return max(mandatory or candidates,key=lambda item:item['min'])
 
 
 def experience_window(years):
@@ -123,7 +139,7 @@ def basic_requirements(prompt,profile,defaults):
     days=re.search(r'(?:last|past)\s+(\d+)\s*(day|hour|week)',text)
     if days:out.update(date_mode='days',lookback_days=min(365,max(1,round(int(days[1])*(7 if days[2]=='week' else 1/24 if days[2]=='hour' else 1)))))
     if 'today' in text:out.update(date_mode='days',lookback_days=1)
-    years=re.search(r'(\d+(?:\.\d+)?)\s*(?:-|–|—|to)\s*(\d+(?:\.\d+)?)\s*(?:years?|yrs?)',text)
+    years=re.search(r'(\d+(?:\.\d+)?)\s*(?:-|\u2013|\u2014|to)\s*(\d+(?:\.\d+)?)\s*(?:years?|yrs?)',text)
     if years:out.update(experience_min=float(years[1]),experience_max=float(years[2]))
     elif profile.get('experience_years') is not None and (out.get('experience_min',0),out.get('experience_max',6))==(0,6):
         out.update(experience_window(profile['experience_years']))
