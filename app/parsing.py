@@ -53,7 +53,7 @@ def basic_profile(text):
 
 def experience(text):
     candidates=[]
-    for match in re.finditer(r'(?P<lo>\d{1,2}(?:\.\d+)?)\s*(?:(?:-|–|—|to)\s*(?P<hi>\d{1,2}(?:\.\d+)?)|(?P<plus>\+))?\s*(?:years?|yrs?)\b',text,re.I):
+    for match in re.finditer(r'(?P<lo>\d{1,2}(?:\.\d+)?)\s*(?:(?:-|–|—|to)\s*(?P<hi>\d{1,2}(?:\.\d+)?)(?P<upper_plus>\+)?|(?P<plus>\+))?\s*(?:years?|yrs?)\b',text,re.I):
         start=max(0,text.rfind('\n',0,match.start())+1);end=text.find('\n',match.end());end=end if end>=0 else min(len(text),match.end()+150)
         quote=text[start:end].strip()[:500]
         near=text[max(start,match.start()-60):min(end,match.end()+120)]
@@ -62,7 +62,7 @@ def experience(text):
         standalone=quote.strip(' \t-\u2022*')==match.group(0).strip()
         if not re.search(r'experience|background|working|professional',near,re.I) and not domain_tenure and not standalone:continue
         if re.search(r'our (?:company|business)|company (?:has|with)|business for|serving (?:customers|clients)|loyalty subscription|over \d[\d,]* (?:customers|members)|founded|established|in business|years? (?:of history|of heritage|of excellence|in operation)',quote,re.I) and not re.search(r'you (?:have|bring)|candidate|qualifications|requirements|years? of (?:professional|relevant|work|industry|hands.on) experience',near,re.I):continue
-        lo=float(match['lo']);hi=float(match['hi']) if match['hi'] else None
+        lo=float(match['lo']);hi=float(match['hi']) if match['hi'] and not match['upper_plus'] else None
         if lo>60 or hi is not None and (hi<lo or hi>60):continue
         prefix=text[max(start,match.start()-45):match.start()]
         suffix=text[match.end():min(end,match.end()+70)]
@@ -87,12 +87,36 @@ def experience_window(years):
     return {'experience_min':max(0,anchor-1),'experience_max':min(60,anchor+1),'compatible_only':True}
 
 
+def profile_filters(profile,current,resume_text='',infer_location=False):
+    """Draft safe agent defaults from confirmed professional evidence, never broaden a user's search."""
+    out=dict(current)
+    text=' '.join(profile.get('skills',[]))+' '+profile.get('headline','')+' '+resume_text
+    if not out.get('roles'):
+        if re.search(r'gen[ -]?ai|generative ai|\bllms?\b|\brag\b|langgraph|langchain|chatbot',text,re.I):out['roles']=['GenAI Engineer']
+        elif re.search(r'machine learning|pytorch|tensorflow',text,re.I):out['roles']=['Machine Learning Engineer']
+        elif profile.get('headline'):out['roles']=[profile['headline']]
+    if profile.get('experience_years') is not None:
+        if (out.get('experience_min',0),out.get('experience_max',6))==(0,6):out.update(experience_window(profile['experience_years']))
+        out['compatible_only']=True
+    out['resume_match']=True
+    if infer_location and not out.get('locations') and re.search(r'\bindia\b|gurugram|gurgaon|delhi ncr|bhubaneswar|bengaluru|hyderabad|noida|pune|chennai',resume_text,re.I):
+        out['locations']=['India']
+    return out
+
+
 def basic_requirements(prompt,profile,defaults):
     out=dict(defaults);text=re.sub(r'\bgen\s+ai\b','genai',prompt.lower())
     roles=[]
     for pattern,title in [('genai engineer|generative ai engineer','GenAI Engineer'),('ai engineer|artificial intelligence engineer','AI Engineer'),('machine learning engineer|ml engineer','Machine Learning Engineer'),('data scientist','Data Scientist'),('python developer|python engineer','Python Developer'),('backend engineer|backend developer','Backend Engineer'),('software engineer|software developer','Software Engineer'),('data engineer','Data Engineer'),('devops engineer','DevOps Engineer'),('mlops engineer','MLOps Engineer'),('frontend engineer|frontend developer|front-end engineer','Frontend Engineer'),('full.stack engineer|full.stack developer','Full Stack Engineer'),('applied scientist','Applied Scientist'),('research scientist','Research Scientist'),('platform engineer','Platform Engineer')]:
         if re.search(r'\b(?:'+pattern+r')\b',text):roles.append(title)
+    # Conversational job requests often omit the word 'engineer'.
+    if re.search(r'\b(?:genai|generative ai|llm)(?:\s+(?:jobs?|roles?|positions?|openings?))?\b',text):roles=['GenAI Engineer']+roles
+    elif re.search(r'\b(?:ai|artificial intelligence)\s+(?:jobs?|roles?|positions?|openings?)\b',text):roles=['AI Engineer']+roles
+    elif re.search(r'\b(?:ml|machine learning)\s+(?:jobs?|roles?|positions?|openings?)\b',text):roles=['Machine Learning Engineer']+roles
     if roles:out['roles']=list(dict.fromkeys(roles))
+    if re.search(r'match(?:ing|es)? (?:my|the|above|this|your)|according to (?:my|the)|based on (?:my|the)|my (?:resume|profile)|above profile',text):
+        out=profile_filters(profile,out)
+
     if 'remote' in text:out['workplace']='remote'
     elif 'hybrid' in text:out['workplace']='hybrid'
     elif 'onsite' in text or 'on-site' in text:out['workplace']='onsite'
@@ -107,7 +131,7 @@ def basic_requirements(prompt,profile,defaults):
     locations=[city for city in cities if re.search(r'\b'+re.escape(city.lower())+r'\b',text)]
     if locations:out['locations']=locations
     if re.search(r'all (?:locations|countries)|anywhere|worldwide',text):out['locations']=[]
-    if re.search(r'all (?:roles|jobs)|any role',text):out['roles']=[]
+    if re.search(r'all (?:roles|jobs)|any role',text):out['roles']=[];out['resume_match']=False
     if re.search(r'any workplace|any work mode',text):out['workplace']='any'
     names={'infosys':'Infosys','hcl':'HCLTech','hcltech':'HCLTech','tcs':'TCS','accenture':'Accenture','adobe':'Adobe','salesforce':'Salesforce','walmart':'Walmart','dell':'Dell','google':'Google','microsoft':'Microsoft','amazon':'Amazon'}
     companies=[name for word,name in names.items() if re.search(r'\b'+word+r'\b',text)]

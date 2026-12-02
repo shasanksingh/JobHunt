@@ -45,8 +45,9 @@ def relevant_sentences(body):
 
 def assess(job,filters,profile):
     targets=' '.join(filters.roles).lower()
-    if not re.search(r'gen[ -]?ai|generative|\bai\b|llm',targets):return None,None
+    if not filters.resume_match and not re.search(r'gen[ -]?ai|generative|\bai\b|llm',targets):return None,None
     profile=profile if '_alignment_categories' in profile else candidate_profile(profile)
+    if not re.search(r'gen[ -]?ai|generative|\bai\b|llm',targets) and not set(profile['_alignment_categories'])&GENAI:return None,None
     categories=set(profile['_alignment_categories']);has_resume=bool(profile.get('skills') or profile.get('_alignment_tools'))
     genai_resume=bool(categories&GENAI)
     if genai_resume and re.search(FUNCTION_MISMATCH,job['title'],re.I):

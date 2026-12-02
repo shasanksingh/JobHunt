@@ -1,4 +1,4 @@
-import asyncio,json,time
+import asyncio,json,time,sqlite3
 from collections import Counter
 from datetime import datetime,timezone
 import httpx
@@ -42,8 +42,11 @@ def _schedule_boards(keys,filters):
         else:
             prov=key.split(':',1)[0]
             by_provider.setdefault(prov,[]).append(key)
+    regional={}
+    if any(p.lower()=='india' for p in filters.locations):
+        regional={r['source']:r['n'] for r in db.query("SELECT source,count(*) AS n FROM jobs WHERE json_extract(data,'$.country_code')='IN' OR lower(json_extract(data,'$.location')) LIKE '%india%' GROUP BY source")}
     for prov,items in by_provider.items():
-        items.sort(key=lambda k:fetched_by_source.get(k,0))
+        items.sort(key=lambda k:(-bool(regional.get(k) or 'IN' in sources.MARKETS.get(k,[]) and any(p.lower()=='india' for p in filters.locations)),fetched_by_source.get(k,0)))
     # Round-robin across providers so slow enterprise portals cannot starve fast feeds.
     order=['headcount','greenhouse','ashby','lever','smartrecruiters','eightfold','oracle','career','phenom','rippling','keka','bofa','amazon','successfactors','talentbrew','workday','icims']
     provs=[p for p in order if p in by_provider]+[p for p in sorted(by_provider) if p not in order]
@@ -136,10 +139,11 @@ async def search(agent,run_id,lease_owner=None):
     def accept(job):
         if job.get('description'):job['experience']=experience(job['description'])
         result,why=evaluate_job(job,filters,profile)
-        if result is None:reject(job,why[0]);return
+        if result is None:reject(job,why[0]);return False
         score,explanation=result
         rejections.pop(job['id'],None)
         matched[job['apply_url']]=(job,score,explanation)
+        return True
     async def persist():
         # Only changed matches are written; cancellation and worker ownership remain transactionally fenced.
         async with persist_lock:
@@ -185,10 +189,7 @@ async def search(agent,run_id,lease_owner=None):
                             auth_total=getattr(jobs,'authoritative_total',None)
                             summary['cached_boards' if cached else 'live_boards']+=1;summary['fetched']+=len(jobs)
                             for note in getattr(jobs,'notices',[]):summary['errors'].append({'source':key,'message':note})
-                            for job in jobs:
-                                if job.get('description'):job['experience']=experience(job['description'])
-                            await asyncio.to_thread(store_jobs,jobs,as_of)
-                            candidates=[]
+                            candidates=[];ready=[]
                             for job in jobs:
                                 if job.get('needs_details') and job.get('title') and not plausible_title(job,filters.roles):reject(job,'Role does not match the selected titles.');continue
                                 # Dates already supplied by employers can reject old rows before expensive detail requests.
@@ -203,7 +204,8 @@ async def search(agent,run_id,lease_owner=None):
                                     if not source_cache.details(job,detail_cache):
                                         if job['id'] in detail_blocked:reject(job,'Details temporarily unverified; retry deferred.');continue
                                         candidates.append(job);continue
-                                accept(job)
+                                if accept(job):ready.append(job)
+                            await asyncio.to_thread(store_jobs,ready,as_of)
                             await persist();await progress(f'{name}: {len(jobs)} listings read'+(' from fresh cache.' if cached else ' from the employer.'))
                             summary['shortlisted']+=len(candidates)
                             budget=100;detail_failures=0
@@ -254,7 +256,7 @@ async def search(agent,run_id,lease_owner=None):
                     except asyncio.CancelledError:raise
                     except (TimeoutError,httpx.HTTPError):summary['errors'].append({'source':'discovery','message':'Discovery timed out; employer scans continued independently.'})
                 summary['stage']='fetching';await progress(f'Checking {len(keys)} employer feeds concurrently. Cached boards are reused for 10 minutes.')
-                fast_providers={'greenhouse','ashby','lever','keka','amazon','headcount'}
+                fast_providers={'greenhouse','ashby','lever','keka','amazon','headcount','zoho'}
                 fast_queue=asyncio.Queue();slow_queue=asyncio.Queue()
                 for k in cached_keys+live_keys:
                     (fast_queue if (k.split(':',1)[0] in fast_providers or k=='career:infosys') else slow_queue).put_nowait(k)
@@ -267,10 +269,16 @@ async def search(agent,run_id,lease_owner=None):
                             summary['deferred']+=1;summary['boards_done']+=1
                             summary['sources'].append({'source':k,'name':name,'status':'deferred','reason':'budget','completeness':'unknown','fetched':0})
                             continue
-                        await board(k)
+                        try:await board(k)
+                        except SearchStopped:raise
+                        except (sqlite3.Error,ValueError,KeyError,TypeError) as error:
+                            summary['errors'].append({'source':k,'message':'Source processing was interrupted; other feeds continue.','failure_category':type(error).__name__})
                 workers=[worker(fast_queue) for _ in range(min(6,fast_queue.qsize()))]+[worker(slow_queue) for _ in range(min(8,slow_queue.qsize()))]
                 try:
-                    await asyncio.wait_for(asyncio.gather(*workers,discover_more()),timeout=92)
+                    results=await asyncio.wait_for(asyncio.gather(*workers,discover_more(),return_exceptions=True),timeout=92)
+                    if any(isinstance(r,SearchStopped) for r in results):raise SearchStopped()
+                    for result in results:
+                        if isinstance(result,Exception):summary['errors'].append({'source':'search','message':'A worker stopped early; other feeds continued.','failure_category':type(result).__name__})
                 except TimeoutError:
                     for q in (fast_queue,slow_queue):
                         while not q.empty():
@@ -290,7 +298,8 @@ async def search(agent,run_id,lease_owner=None):
         if lease_owner:raise
         summary['stage']='cancelled'
         db.execute("UPDATE runs SET status='cancelled',summary=?,finished=? WHERE id=? AND status='running'",(db.encode(summary),time.time(),run_id));raise
-    except Exception:
+    except Exception as error:
+        summary['failure_category']=type(error).__name__
         summary['stage']='complete' if matched else 'failed';summary['errors'].append({'source':'search','message':'Refresh reached its time budget. Verified partial matches are retained; coverage is incomplete.'});await persist();await progress()
         await finish('complete' if matched else 'failed')
     finally:

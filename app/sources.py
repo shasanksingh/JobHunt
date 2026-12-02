@@ -19,7 +19,8 @@ from . import public_sources
 BOARDS.extend(public_sources.BOARDS)
 from . import large_employers
 from . import additional_sources,broad_jobs,targeted_employers
-from . import icims,eightfold,darwinbox
+from . import icims,eightfold,darwinbox,zoho
+BOARDS=list((k,v[0]) for k,v in zoho.BOARDS.items())+BOARDS
 BOARDS=[('headcount:public','Broad public job index')]+targeted_employers.BOARDS+additional_sources.BOARDS+large_employers.BOARDS+icims.BOARDS+eightfold.BOARDS+darwinbox.BOARDS+BOARDS
 from pathlib import Path
 _directory=Path(__file__).resolve().parents[1]/'data/verified-boards.json'
@@ -28,12 +29,14 @@ if _directory.exists():
         if re.fullmatch(r'(greenhouse|lever|ashby|smartrecruiters):[A-Za-z0-9_-]{1,80}',row.get('id','')):BOARDS.append((row['id'],row['name']))
 _seen=set();BOARDS=[(k,n) for k,n in BOARDS if not (k.casefold() in _seen or _seen.add(k.casefold()))]
 NAMES.update(BOARDS)
+MARKETS={}
 # The candidate directory is not proof of a working feed. Retain established
 # connections and enable additions only after the public-feed audit succeeds.
 _registry=Path(__file__).resolve().parents[1]/'data/source-registry.json'
 if _registry.exists():
     _rows=json.loads(_registry.read_text(encoding='utf-8'))
     NAMES.update((r['id'],r['name']) for r in _rows)
+    MARKETS={r['id']:r.get('markets',[]) for r in _rows}
     _active={r['id']:r['name'] for r in _rows if r.get('active')}
     _order=list(dict.fromkeys([k for k,n in BOARDS]+list(_active)))
     BOARDS=[(k,_active[k]) for k in _order if k in _active]
@@ -77,6 +80,7 @@ def clean_url(value):
 
 
 def validate_source(key):
+    if key in zoho.BOARDS:return key.split(':',1)
     if key in targeted_employers.BASE:return key.split(':',1)
     if key.startswith('rippling:'):
         targeted_employers.validate_rippling(key);return key.split(':',1)
@@ -128,6 +132,7 @@ async def fetch_json(client,url):
 
 
 async def fetch_board(client,key,filters=None):
+    if key.startswith('zoho:'):return await zoho.fetch(client,key,filters)
     provider,slug=validate_source(key)
     if key in targeted_employers.BASE and key.startswith('phenom:'):return await targeted_employers.phenom(client,key,filters)
     if provider=='rippling':return await targeted_employers.rippling(client,key,filters)
@@ -167,6 +172,7 @@ async def fetch_board(client,key,filters=None):
 
 
 async def enrich_date(client,job):
+    if job['source'].startswith('zoho:'):return await zoho.detail(client,job)
     if job.get('needs_details'):
         if job['source'] in targeted_employers.BASE or job['source'].startswith('rippling:'):return await targeted_employers.detail(client,job)
         if job['source']=='bofa:careers':return await additional_sources.bofa_detail(client,job)

@@ -189,3 +189,10 @@ registry integrity. App version updated to `20261201.1`.
 - **Crawl completeness among enabled defaults**: `158` `complete`, `50` `partial` (capped/paginated/shortfall, including `bofa:careers` at `100`/`2066`), `13` `unknown`
 - **Tests**: `109` passing (`tests/test_app.py`, `tests/test_connectors.py`, `tests/test_deployment.py`)
 - **App version**: `20261201.3`
+
+
+## December 3 matching and verified feed update
+
+Verified public additions: `zoho:execo` (official Execo careers page links to this Zoho board), `smartrecruiters:QADInc`, and `smartrecruiters:MicroStrategy1`. Successful live listing/detail audits are recorded in `data/source-registry.json`. Zoho supports public embedded listings and identity-checked detail pages for configured employers; arbitrary tenant URLs are not automatically trusted. Public listing totals are unknown on this Zoho page and completeness remains `unknown`. No creation/update timestamp is substituted for a publication date.
+
+These feeds may contain roles outside a requested posting window or experience range. A verified feed is not a guarantee of a matching vacancy. In particular, aggregate job-board recency labels are not used as employer publication evidence.

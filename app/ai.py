@@ -62,6 +62,8 @@ async def requirements(prompt,profile,current):
     for key,value in local.items():
         if value!=current.get(key):values[key]=value
     # The model cannot invent board keys or silently widen evidence policies.
-    for key in ('sources','source_scope','discover_companies','include_unknown_date','include_unknown_experience','compatible_only'):
+    for key in ('sources','source_scope','discover_companies','include_unknown_date','include_unknown_experience','compatible_only','resume_match'):
         values[key]=local[key]
+    if local['roles'] and not re.search(r'all roles|all jobs|any role',prompt,re.I):values['roles']=local['roles']
+    if local['locations'] and not re.search(r'all locations|all countries|anywhere|worldwide',prompt,re.I):values['locations']=local['locations']
     return Filters.model_validate(values)

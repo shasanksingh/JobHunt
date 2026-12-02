@@ -97,6 +97,9 @@ def workday_parts(key):
 
 
 def source_from_url(value):
+    from . import zoho
+    for key,(_,base,site,_) in zoho.BOARDS.items():
+        if urlsplit(value).hostname==urlsplit(base).hostname and urlsplit(value).path.startswith('/jobs/'+site):return key
     u=urlsplit(value.strip());host=(u.hostname or '').lower();parts=[p for p in u.path.split('/') if p]
     if u.scheme!='https' or u.username or u.password or u.port not in (None,443):return None
     match=re.fullmatch(r'([a-z0-9-]+)\.(wd\d{1,3})\.myworkdayjobs\.com',host)

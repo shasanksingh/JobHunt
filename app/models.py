@@ -28,6 +28,7 @@ class Filters(Model):
     experience_min: float = Field(default=0, ge=0, le=60)
     experience_max: float = Field(default=6, ge=0, le=60)
     compatible_only: bool = False
+    resume_match: bool = False
     include_related: bool = True
     include_unknown_date: bool = False
     include_unknown_experience: bool = True

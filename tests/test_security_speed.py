@@ -227,3 +227,93 @@ def test_schema_three_migration_preserves_existing_account_and_saved_job(client)
     assert db.query('SELECT password FROM users WHERE id=?',(uid,))[0]['password']==original
     assert db.query('SELECT COUNT(*) AS n FROM account_recovery')[0]['n']==0
     assert client.get('/api/session').json()['user']['recovery_configured']==0
+
+
+@pytest.mark.parametrize('phrase',['Find gen ai jobs matching above profile','genai jobs','generative ai roles','LLM openings','AI jobs'])
+def test_conversational_role_aliases_never_mean_all_roles(phrase):
+    from app.parsing import basic_requirements
+    f=basic_requirements(phrase,{'experience_years':2.2,'skills':['Python','RAG','LangGraph']},Filters(roles=[]).model_dump(mode='json'))
+    assert f['roles'] and f['roles'][0] in ('GenAI Engineer','AI Engineer')
+    assert (f['experience_min'],f['experience_max'],f['compatible_only'])==(1,3,True)
+
+
+def test_exact_legacy_conversation_restores_context_and_excludes_brokerage(client,monkeypatch):
+    account(client);client.post('/api/agent',json={'name':'Legacy search'},headers=HEADERS)
+    uid=client.get('/api/session').json()['user']['id'];a=db.agent(uid)
+    profile={'headline':'AI Engineer','skills':['Python','SQL','RAG','FastAPI','LangGraph'],'experience_years':2.2}
+    db.update_agent(a['id'],a['revision'],stage='ready',profile=profile,resume_text='AI engineer in Gurugram, Delhi NCR. Built RAG applications, Python APIs and MCP agents.',filters=Filters(roles=[]).model_dump(mode='json'))
+    first=client.post('/api/agent/chat',json={'message':'Find gen ai jobs matching above profile'},headers=HEADERS)
+    assert first.status_code==200,first.text
+    f=first.json()['agent']['filters']
+    assert f['roles']==['GenAI Engineer'] and f['locations']==['India'] and f['resume_match']
+    assert (f['experience_min'],f['experience_max'],f['compatible_only'])==(1,3,True)
+    second=client.post('/api/agent/chat',json={'message':'i want last 24 hours job posting'},headers=HEADERS)
+    assert second.status_code==200
+    f=second.json()['agent']['filters']
+    assert f['roles']==['GenAI Engineer'] and f['locations']==['India'] and f['lookback_days']==1
+    assert 'last 1 day;' in second.json()['agent']['messages'][-1]['text']
+    aligned=index_job();broker=index_job('broker','Brokerage Billing Agent');broker['description']='2-3 years experience in Accounting or Brokerage operations. Learn global logistics industry processes and SQL reports.'
+    service.store_jobs([aligned,broker],time.time())
+    started=[];monkeypatch.setattr(service,'launch',lambda a,r:started.append(r))
+    result=client.post('/api/agent/chat',json={'message':'Yes, search'},headers=HEADERS)
+    assert result.status_code==200,result.text
+    data=client.get('/api/jobs').json()
+    assert [j['id'] for j in data['jobs']]==[aligned['id']]
+    db.execute("UPDATE runs SET status='complete' WHERE id=?",(started[0],))
+    again=client.post('/api/agent/chat',json={'message':'Yes, search'},headers=HEADERS)
+    assert again.status_code==200 and again.json().get('notice') and len(started)==1
+
+
+def test_resume_matching_still_applies_when_role_array_is_empty():
+    from app.matching import evaluate_job
+    from app.alignment import candidate_profile
+    f=Filters(roles=[],resume_match=True,compatible_only=True,experience_min=1,experience_max=3)
+    profile=candidate_profile({'skills':['Python','SQL','RAG','LangGraph'],'experience_years':2.2})
+    unrelated=index_job('broker','Brokerage Billing Agent');unrelated['description']='2 years professional experience in accounting and SQL reporting.'
+    assert evaluate_job(unrelated,f,profile)[0] is None
+    assert evaluate_job(index_job(),f,profile)[0] is not None
+
+
+def test_two_to_three_plus_experience_preserves_lower_bound():
+    from app.parsing import experience
+    for text in ['2-3+ years of hands-on experience developing AI applications.','2\u20133+ years of professional experience with Python.']:
+        e=experience(text)
+        assert e['min']==2 and e['max'] is None
+
+
+def test_profile_requires_confirmed_experience(client):
+    account(client);client.post('/api/agent',json={'name':'Pending experience'},headers=HEADERS)
+    resume='Alex Example\nAI Engineer, Gurugram\nBuild RAG services with Python, FastAPI and LangGraph. Work on MCP integrations and vector search systems.'
+    res=client.post('/api/agent/resume',data={'text':resume},headers=HEADERS)
+    assert client.post('/api/agent/profile',json={'profile':res.json()['agent']['profile']},headers=HEADERS).status_code==400
+    assert client.post('/api/agent/chat',json={'message':'Yes'},headers=HEADERS).status_code==400
+
+
+
+def test_zoho_public_list_filters_nonpublic_and_keeps_date_precision():
+    from app import zoho
+    from html import escape
+    rows=[{'id':'779816000018057001','Posting_Title':'Gen AI engineer','Publish':True,'Opportunity_Type':'Active Job Opening','Country':'India','City':'Pune','Date_Opened':'2026-12-02','Job_Description':'Build RAG applications in Python. Minimum 2 years of professional experience.'},
+          {'id':'779816000018057002','Posting_Title':'Private job','Publish':False,'Opportunity_Type':'Active Job Opening'}]
+    html='<input id="jobs" value="'+escape(json.dumps(rows),quote=True)+'"><input id="meta" value="{}">'
+    data,_=zoho.payload(html)
+    first=zoho.job_record('zoho:execo',data[0]);assert first['date_precision']=='day' and first['country_code']=='IN' and not first['needs_details']
+    assert zoho.job_record('zoho:execo',data[1]) is None
+    data[0].pop('Date_Opened');assert zoho.job_record('zoho:execo',data[0])['published_at'] is None
+    from app import enterprise
+    assert enterprise.source_from_url('https://execo.zohorecruit.com/jobs/Careers')=='zoho:execo'
+    assert not enterprise.source_from_url('https://unverified.zohorecruit.com/jobs/Careers')
+
+
+def test_zoho_embedded_job_detail_identity_and_closed_guard(monkeypatch):
+    from app import zoho
+    rows=[{'id':'779816000018057001','Posting_Title':'Gen AI engineer','Publish':True,'Opportunity_Type':'Active Job Opening','Country':'India','Date_Opened':'2026-12-02','Job_Description':'Build RAG applications in Python.'}]
+    encoded=json.dumps(rows).replace('"',r'\x22')
+    # Public Zoho detail pages escape JSON inside a JS string; no JS execution is needed.
+    html="jobs=JSON.parse('"+encoded+"');"
+    assert zoho.payload(html)[0][0]['id']==rows[0]['id']
+    job=zoho.job_record('zoho:execo',rows[0]);job['source_id']='999999999999999999'
+    async def page(*a,**kw):return html
+    monkeypatch.setattr(zoho.portal_support,'page',page)
+    with pytest.raises(ValueError):asyncio.run(zoho.detail(None,job))
+    rows[0]['Opportunity_Type']='Filled';assert zoho.job_record('zoho:execo',rows[0]) is None

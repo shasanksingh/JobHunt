@@ -35,7 +35,7 @@ async def lifespan(app):
     if tasks:await asyncio.gather(*tasks,return_exceptions=True)
 
 
-APP_VERSION='20261202.1'
+APP_VERSION='20261203.1'
 
 app=FastAPI(title='JobHunt',docs_url=None,redoc_url=None,openapi_url=None,lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=list({urlsplit(ORIGIN).hostname,'127.0.0.1','localhost'}))
@@ -314,9 +314,11 @@ def confirm_profile(data:AgentConfirm,person=Depends(user)):
     item=own_agent(person);no_running(item)
     if not item['resume_text'] or item['stage'] not in ['review','requirements','ready']:raise HTTPException(409,'Upload your resume first.')
     if any(len(skill)>80 or not skill for skill in data.profile.skills):raise HTTPException(400,'Each skill must contain 1 to 80 characters.')
+    if data.profile.experience_years is None:raise HTTPException(400,'Confirm your total professional experience before continuing, for example 2.2 years.')
     filters=item['filters'] or Filters(preferred_skills=data.profile.skills[:8]).model_dump(mode='json')
     if data.profile.experience_years is not None and (item['profile'].get('experience_years')!=data.profile.experience_years or (filters.get('experience_min',0),filters.get('experience_max',6))==(0,6)):
         filters={**filters,**parsing.experience_window(data.profile.experience_years)}
+    filters=parsing.profile_filters(data.profile.model_dump(),filters,item['resume_text'],infer_location=True)
     messages=item['messages']+[{'role':'assistant','text':'Profile confirmed. What role are you looking for, where can you work, and how recently should jobs have been posted? You can describe your requirements here, then review the exact date and experience filters.'}]
     update(item,profile=data.profile.model_dump(),filters=filters,messages=messages[-30:],stage='requirements')
     return {'agent':db.public_agent(db.agent(person['id']))}
@@ -352,7 +354,7 @@ async def begin_search(item,request,person):
 
 def filter_summary(filters):
     place=', '.join(filters.locations) or 'all locations'
-    date=f'last {filters.lookback_days} days' if filters.date_mode=='days' else f'{filters.date_from} to {filters.date_to}'
+    date=f'last {filters.lookback_days} '+('day' if filters.lookback_days==1 else 'days') if filters.date_mode=='days' else f'{filters.date_from} to {filters.date_to}'
     coverage=(', '.join(filters.companies) if filters.companies else 'all connected and discoverable employers' if filters.source_scope=='all' and filters.discover_companies else 'all connected employers' if filters.source_scope=='all' else f'{len(filters.sources)} selected employer boards'+(' plus public discovery' if filters.discover_companies else ''))
     return f"Here is the search: {', '.join(filters.roles) or 'all roles'}; {place}; {filters.experience_min:g}-{filters.experience_max:g} years stated minimum experience; {date}; {filters.workplace} workplace. Companies: {coverage}. Unknown dates are {'included and labelled' if filters.include_unknown_date else 'excluded'}. Are these filters okay? Confirm to apply them and search, or tell me what to change."
 
@@ -368,23 +370,30 @@ async def chat(data:Message,request:Request,person=Depends(user)):
         years=re.search(r'(?<![\d.])(\d{1,2}(?:\.\d+)?)\s*(?:years?|yrs?)?\s*(?:of (?:total )?(?:professional )?experience)?[.! ]*$',data.message,re.I)
         if years and float(years[1])<=60:profile.experience_years=float(years[1]);profile.experience_evidence='Confirmed by you in chat.'
         elif not yes:raise HTTPException(400,'Tell me your total experience as a number, for example 2.1 years, or use Confirm profile below.')
+        if profile.experience_years is None:raise HTTPException(400,'Tell me your total professional experience, for example 2.2 years, before I propose matching jobs.')
         filters=item['filters'] or Filters(preferred_skills=profile.skills[:8]).model_dump(mode='json')
         if profile.experience_years is not None:
             filters={**filters,**parsing.experience_window(profile.experience_years)}
+        filters=parsing.profile_filters(profile.model_dump(),filters,item['resume_text'],infer_location=True)
         messages.append({'role':'assistant','text':'Profile confirmed. What role, locations, experience range and posting window would you like? For example: GenAI Engineer in India, 1-3 years, posted in the last 7 days.'})
         update(item,profile=profile.model_dump(),filters=filters,messages=messages[-30:],stage='requirements')
         return {'agent':db.public_agent(db.agent(person['id']))}
     proposed=any(m.get('kind')=='proposal' for m in item['messages'][-2:])
+    if yes and item['stage']=='ready' and not proposed and item['messages'] and item['messages'][-1].get('kind')=='search_started':
+        return {'agent':db.public_agent(item),'notice':'Your confirmed search is already available. Use Refresh to check new openings.'}
     if yes and (proposed or item['stage']=='ready'):
         filters=Filters.model_validate(item['filters'])
         if filters.compatible_only and item['profile'].get('experience_years') is None:raise HTTPException(400,'Confirm your years of experience before enabling compatibility.')
-        messages.append({'role':'assistant','text':'Filters confirmed. I am checking employer boards, verifying dates and experience, and ranking matching jobs. Follow the live search activity below.'})
+        messages.append({'role':'assistant','text':'Filters confirmed. I am checking employer boards, verifying dates and experience, and ranking matching jobs. Follow the live search activity below.','kind':'search_started'})
         update(item,stage='ready',messages=messages[-30:])
         item=db.agent(person['id']);run_id=await begin_search(item,request,person)
         return {'agent':db.public_agent(item),'run_id':run_id}
     if yes:raise HTTPException(400,'Describe the jobs you want first, then I will ask you to confirm the filters.')
     try:
-        filters=await ai.requirements(data.message,item['profile'],item['filters']) if data.use_ai else Filters.model_validate(parsing.basic_requirements(data.message,item['profile'],item['filters']))
+        current=item['filters']
+        if re.search(r'gen[ -]?ai|generative ai|llm|matching.*profile|my resume',data.message,re.I):
+            current=parsing.profile_filters(item['profile'],current,item['resume_text'],infer_location=True)
+        filters=await ai.requirements(data.message,item['profile'],current) if data.use_ai else Filters.model_validate(parsing.basic_requirements(data.message,item['profile'],current))
         for key in filters.sources:sources.validate_source(key)
     except ValueError:raise HTTPException(400,'Please review the role, posting window and experience range, then try again.') from None
     messages.append({'role':'assistant','text':filter_summary(filters),'kind':'proposal'})

@@ -6012,5 +6012,80 @@
     "crawl_completeness": "unknown",
     "observed_count": 0,
     "failure_category": "rate_limited"
+  },
+  {
+    "id": "zoho:execo",
+    "name": "Execo",
+    "active": true,
+    "status": "verified",
+    "url": "https://execo.zohorecruit.com/jobs/Careers",
+    "crawl_completeness": "unknown",
+    "verified_at": "2026-12-02T19:00:32.938347+00:00",
+    "last_verified_at": "2026-12-02T19:00:32.938347+00:00",
+    "last_attempt_at": "2026-12-02T19:00:32.938347+00:00",
+    "identity_verified": true,
+    "listing_detail_verified": true,
+    "failure_category": null,
+    "publication_date_available": true,
+    "observed_count": 30,
+    "public_jobs_observed": 30,
+    "authoritative_total": null,
+    "evidence_url": "https://execo.zohorecruit.com/jobs/Careers/779816000018057023/Machine-Learning-Engineer",
+    "notices": [],
+    "reason": "Public listing and sample detail verified. Crawl completeness tracked separately.",
+    "markets": [
+      "IN"
+    ],
+    "previously_configured": false
+  },
+  {
+    "id": "smartrecruiters:QADInc",
+    "name": "QAD, Inc.",
+    "active": true,
+    "status": "verified",
+    "url": "https://jobs.smartrecruiters.com/QADInc",
+    "crawl_completeness": "complete",
+    "verified_at": "2026-12-02T19:00:38.400042+00:00",
+    "last_verified_at": "2026-12-02T19:00:38.400042+00:00",
+    "last_attempt_at": "2026-12-02T19:00:38.400042+00:00",
+    "identity_verified": true,
+    "listing_detail_verified": true,
+    "failure_category": null,
+    "publication_date_available": true,
+    "observed_count": 77,
+    "public_jobs_observed": 77,
+    "authoritative_total": 77,
+    "evidence_url": "https://jobs.smartrecruiters.com/QADInc/744000164652159-global-revenue-marketing-manager",
+    "notices": [],
+    "reason": "Public listing and sample detail verified. Crawl completeness tracked separately.",
+    "markets": [
+      "IN"
+    ],
+    "previously_configured": false
+  },
+  {
+    "id": "smartrecruiters:MicroStrategy1",
+    "name": "MicroStrategy",
+    "active": true,
+    "status": "verified",
+    "url": "https://jobs.smartrecruiters.com/MicroStrategy1",
+    "crawl_completeness": "complete",
+    "verified_at": "2026-12-02T19:00:40.308845+00:00",
+    "last_verified_at": "2026-12-02T19:00:40.308845+00:00",
+    "last_attempt_at": "2026-12-02T19:00:40.308845+00:00",
+    "identity_verified": true,
+    "listing_detail_verified": true,
+    "failure_category": null,
+    "publication_date_available": true,
+    "observed_count": 38,
+    "public_jobs_observed": 38,
+    "authoritative_total": 38,
+    "evidence_url": "https://jobs.smartrecruiters.com/MicroStrategy1/744000164664389-account-executive",
+    "notices": [],
+    "reason": "Public listing and sample detail verified. Crawl completeness tracked separately.",
+    "markets": [
+      "IN"
+    ],
+    "previously_configured": false
   }
 ]

@@ -22,7 +22,7 @@ def categorize_error(error):
 def key_for(source,filters):
     if source.startswith('headcount:'):
         query=json.dumps({k:v for k,v in filters.model_dump(mode='json').items() if k in ['roles','locations','companies','workplace','date_mode','lookback_days','date_from','date_to','include_related']},sort_keys=True)
-    elif source.startswith(('greenhouse:','lever:','ashby:')):query=''
+    elif source.startswith(('greenhouse:','lever:','ashby:','zoho:')):query=''
     else:query=json.dumps({'roles':filters.roles,'locations':filters.locations,'include_related':filters.include_related,'inventory':getattr(filters,'inventory',False),'coverage':'public-portals-v3'},sort_keys=True)
     return hashlib.sha256((source+query).encode()).hexdigest()
 
