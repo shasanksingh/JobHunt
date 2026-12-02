@@ -1,0 +1,24 @@
+const {chromium}=require('D:/Projects/EnterpriseSQLCopilot/frontend/node_modules/playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs');
+(async()=>{fs.mkdirSync('.local/qa-decks',{recursive:true});const b=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});try{
+ const p=await b.newPage({viewport:{width:1536,height:1100}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+ await p.goto('http://127.0.0.1:4281');
+ const login=await p.request.post('http://127.0.0.1:4281/api/login',{headers:{Origin:'http://127.0.0.1:4281'},data:{email:'deck@example.test',password:'Deck Preview QA 123!'}});assert(login.ok());
+ await p.reload();await p.waitForSelector('[data-company-deck="oracle"]');
+ const data=await p.request.get('http://127.0.0.1:4281/api/jobs').then(r=>r.json());assert.equal(data.total,7);assert.equal(data.companies,5);assert.equal(data.scope_counts.current,7);assert.equal(await p.locator('.nav-tip').count(),0);assert.equal(await p.locator('.rail nav').evaluate(n=>getComputedStyle(n).scrollbarWidth),'none');assert((await p.locator('.company-deck').first().boundingBox()).height<450);assert.equal(await p.locator('.company-deck').count(),5);assert.equal(await p.locator('.job-card').count(),5);
+ const deck=p.locator('[data-company-deck="oracle"]');const first=await deck.locator('.job-top h3').innerText();await deck.locator('[data-deck-step="1"]').click();assert.notEqual(await deck.locator('.job-top h3').innerText(),first);assert.equal(await deck.locator('.deck-position').innerText(),'2 of 3');
+ await deck.locator('[data-section="2"]').click();assert(await deck.locator('[data-slide-panel="2"]').isVisible());await deck.locator('[data-job]').click();await p.waitForSelector('#job-dialog[open]');await p.locator('[data-close="job-dialog"]').click();
+ if(!(await deck.locator('[data-card-action="save"]').innerText()).includes('Saved'))await deck.locator('[data-card-action="save"]').click();await p.waitForFunction(()=>document.querySelector('[data-company-deck="oracle"] [data-card-action="save"]').textContent.includes('Saved'));
+ await p.evaluate(()=>scrollTo(0,0));await p.locator('#toast').evaluate(n=>n.hidden=true);await p.screenshot({path:'.local/qa-decks/desktop.png',animations:'disabled'});
+ await p.locator('[data-discovery-scope="earlier"]').click();await p.waitForSelector('[data-company-deck="condenast"]');assert.equal(await p.locator('.company-deck').count(),2);assert.equal(await p.locator('.previous-filter-note').count(),2);assert((await p.locator('.discovery-note').innerText()).includes('no longer meet'));
+ await p.screenshot({path:'.local/qa-decks/history.png',animations:'disabled'});
+ await p.locator('[data-discovery-scope="current"]').click();await p.waitForSelector('[data-company-deck="oracle"]');
+ assert(!/elapsed_seconds|first_result_seconds|duration_ms/.test(JSON.stringify(data)));assert(!/\b\d+(?:\.\d+)?s\b|execution time|elapsed/i.test(await p.locator('#run-status').innerText()));
+ await p.locator('[data-mode="agent"]').first().click();await p.waitForSelector('#agent-panel:visible');await p.screenshot({path:'.local/qa-decks/agent.png',animations:'disabled'});
+ await p.locator('#close-chat').click();
+ for(const width of [1536,1280,1024,768,390]){await p.setViewportSize({width,height:1000});await p.waitForTimeout(120);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+width);}
+ if(await p.locator('#nav-collapse').getAttribute('aria-expanded')==='true')await p.locator('#nav-collapse').click();await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:'.local/qa-decks/mobile.png',animations:'disabled'});
+ await p.locator('#nav-collapse').click();await p.waitForTimeout(200);assert.equal(await p.locator('.rail').evaluate(n=>n.offsetWidth),216);await p.locator('#nav-backdrop').click({position:{x:350,y:300}});
+ await p.locator('#account-trigger').click();await p.waitForSelector('#account-menu:not([hidden])');assert(await p.locator('[data-account-action="settings"]').isVisible());
+ await p.setViewportSize({width:1536,height:1000});await p.route('**/api/jobs?**',async route=>{const response=await route.fetch();const payload=await response.json();delete payload.scope_counts;await route.fulfill({response,json:payload});});await p.reload();await p.waitForSelector('[data-discovery-scope="current"]');assert((await p.locator('[data-discovery-scope="current"]').innerText()).includes('7'));assert(await p.locator('[data-discovery-scope="earlier"]').isDisabled());assert((await p.locator('[data-discovery-scope="earlier"]').innerText()).includes('—'));assert.deepEqual(errors,[]);console.log('PASS: prior employers retained, one deck per company, animated opening navigation, sections/details/save actions, history separation, five responsive widths, navigation and account dropdown.');
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,13 @@
+.venv/
+.env
+.env.*
+!.env.example
+.local/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.sqlite*
+*.log
+
+.vercel/
+.vscode/

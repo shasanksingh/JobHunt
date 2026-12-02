@@ -1,0 +1,16 @@
+# Allowlist: local resumes, account databases, backups and secrets never ship.
+**
+!app/
+!app/**
+!static/
+!static/**
+!data/
+!data/**
+!requirements.txt
+!requirements.lock
+!pyproject.toml
+!vercel.json
+app/**/__pycache__/
+app/**/*.pyc
+
+!uv.lock

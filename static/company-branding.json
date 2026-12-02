@@ -1,0 +1,472 @@
+{
+  "amazon": {
+    "asset": "amazon.png",
+    "domain": "amazon.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "americanexpress": {
+    "asset": "americanexpress.png",
+    "domain": "americanexpress.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "oracle": {
+    "asset": "oracle.png",
+    "domain": "oracle.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "bankofamerica": {
+    "asset": "bankofamerica.png",
+    "domain": "bankofamerica.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "databricks": {
+    "asset": "databricks.png",
+    "domain": "databricks.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "fidelityinvestments": {
+    "asset": "fidelityinvestments.png",
+    "domain": "fidelity.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "anthropic": {
+    "asset": "anthropic.png",
+    "domain": "anthropic.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "barclays": {
+    "asset": "barclays.png",
+    "domain": "barclays.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "weqtechnologies": {
+    "asset": "weqtechnologies.png",
+    "domain": "weqtechnologies.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "mongodb": {
+    "asset": "mongodb.png",
+    "domain": "mongodb.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "twilio": {
+    "asset": "twilio.png",
+    "domain": "twilio.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "elastic": {
+    "asset": "elastic.png",
+    "domain": "elastic.co",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "okta": {
+    "asset": "okta.png",
+    "domain": "okta.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "stripe": {
+    "asset": "stripe.png",
+    "domain": "stripe.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "palantir": {
+    "asset": "palantir.png",
+    "domain": "palantir.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "openai": {
+    "asset": "openai.png",
+    "domain": "openai.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "cursor": {
+    "asset": "cursor.png",
+    "domain": "cursor.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "pwc": {
+    "asset": "pwc.png",
+    "domain": "pwc.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "scaleai": {
+    "asset": "scaleai.png",
+    "domain": "scale.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "rubrik": {
+    "asset": "rubrik.png",
+    "domain": "rubrik.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "cohere": {
+    "asset": "cohere.png",
+    "domain": "cohere.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "perplexity": {
+    "asset": "perplexity.png",
+    "domain": "perplexity.ai",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "notion": {
+    "asset": "notion.png",
+    "domain": "notion.so",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "condenast": {
+    "asset": "condenast.png",
+    "domain": "condenast.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "accenture": {
+    "asset": "accenture.png",
+    "domain": "accenture.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "adobe": {
+    "asset": "adobe.png",
+    "domain": "adobe.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "amadeus": {
+    "asset": "amadeus.png",
+    "domain": "amadeus.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "salesforce": {
+    "asset": "salesforce.png",
+    "domain": "salesforce.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "comcast": {
+    "asset": "comcast.png",
+    "domain": "comcast.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "walmart": {
+    "asset": "walmart.png",
+    "domain": "walmart.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "dell": {
+    "asset": "dell.png",
+    "domain": "dell.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "ey": {
+    "asset": "ey.png",
+    "domain": "ey.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "version1": {
+    "asset": "version1.png",
+    "domain": "version1.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "capgemini": {
+    "asset": "capgemini.png",
+    "domain": "capgemini.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "infosys": {
+    "asset": "infosys.png",
+    "domain": "infosys.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "eurofins": {
+    "asset": "eurofins.png",
+    "domain": "eurofins.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "nielseniq": {
+    "asset": "nielseniq.png",
+    "domain": "nielseniq.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "endava": {
+    "asset": "endava.png",
+    "domain": "endava.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "sutherland": {
+    "asset": "sutherland.png",
+    "domain": "sutherlandglobal.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "freshworks": {
+    "asset": "freshworks.png",
+    "domain": "freshworks.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "glean": {
+    "asset": "glean.png",
+    "domain": "glean.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "soprasteria": {
+    "asset": "soprasteria.png",
+    "domain": "soprasteria.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "boschgroup": {
+    "asset": "boschgroup.png",
+    "domain": "bosch.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "experian": {
+    "asset": "experian.png",
+    "domain": "experian.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "airbnb": {
+    "asset": "airbnb.png",
+    "domain": "airbnb.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "nagarro": {
+    "asset": "nagarro.png",
+    "domain": "nagarro.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "pinterest": {
+    "asset": "pinterest.png",
+    "domain": "pinterest.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "zeta": {
+    "asset": "zeta.png",
+    "domain": "zeta.tech",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "dropbox": {
+    "asset": "dropbox.png",
+    "domain": "dropbox.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "snowflake": {
+    "asset": "snowflake.png",
+    "domain": "snowflake.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "robinhood": {
+    "asset": "robinhood.png",
+    "domain": "robinhood.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "figma": {
+    "asset": "figma.png",
+    "domain": "figma.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "cloudflare": {
+    "asset": "cloudflare.png",
+    "domain": "cloudflare.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "datadog": {
+    "asset": "datadog.png",
+    "domain": "datadoghq.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "instacart": {
+    "asset": "instacart.png",
+    "domain": "instacart.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "coinbase": {
+    "asset": "coinbase.png",
+    "domain": "coinbase.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "vercel": {
+    "asset": "vercel.png",
+    "domain": "vercel.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "lyft": {
+    "asset": "lyft.png",
+    "domain": "lyft.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "netlify": {
+    "asset": "netlify.png",
+    "domain": "netlify.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "plaid": {
+    "asset": "plaid.png",
+    "domain": "plaid.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "ramp": {
+    "asset": "ramp.png",
+    "domain": "ramp.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "canonical": {
+    "asset": "canonical.png",
+    "domain": "canonical.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "spotify": {
+    "asset": "spotify.png",
+    "domain": "spotify.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "gitlab": {
+    "asset": "gitlab.png",
+    "domain": "gitlab.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "roblox": {
+    "asset": "roblox.png",
+    "domain": "roblox.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "spacex": {
+    "asset": "spacex.png",
+    "domain": "spacex.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "coupang": {
+    "asset": "coupang.png",
+    "domain": "coupang.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "discord": {
+    "asset": "discord.png",
+    "domain": "discord.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "affirm": {
+    "asset": "affirm.png",
+    "domain": "affirm.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "twitch": {
+    "asset": "twitch.png",
+    "domain": "twitch.tv",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "reddit": {
+    "asset": "reddit.png",
+    "domain": "reddit.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "udemy": {
+    "asset": "udemy.png",
+    "domain": "udemy.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "coursera": {
+    "asset": "coursera.png",
+    "domain": "coursera.org",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "asana": {
+    "asset": "asana.png",
+    "domain": "asana.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "smartsheet": {
+    "asset": "smartsheet.png",
+    "domain": "smartsheet.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "duolingo": {
+    "asset": "duolingo.png",
+    "domain": "duolingo.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "roku": {
+    "asset": "roku.png",
+    "domain": "roku.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "wise": {
+    "asset": "wise.png",
+    "domain": "wise.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "servicenow": {
+    "asset": "servicenow.png",
+    "domain": "servicenow.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "averydennison": {
+    "asset": "averydennison.png",
+    "domain": "averydennison.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "westerndigital": {
+    "asset": "westerndigital.png",
+    "domain": "westerndigital.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "citi": {
+    "asset": "citi.png",
+    "domain": "citigroup.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "sgs": {
+    "asset": "sgs.png",
+    "domain": "sgs.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "unilever": {
+    "asset": "unilever.png",
+    "domain": "unilever.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "microsoft": {
+    "asset": "microsoft.png",
+    "domain": "microsoft.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "sap": {
+    "asset": "sap.png",
+    "domain": "sap.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "google": {
+    "asset": "google.png",
+    "domain": "google.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "hsbc": {
+    "asset": "hsbc.png",
+    "domain": "hsbc.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "ibm": {
+    "asset": "ibm.png",
+    "domain": "ibm.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "blackrock": {
+    "asset": "blackrock.png",
+    "domain": "blackrock.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "birdeye": {
+    "asset": "birdeye.png",
+    "domain": "birdeye.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "sapitbusinesssysteme": {
+    "asset": "sapitbusinesssysteme.png",
+    "domain": "sap.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "idfcfirstbank": {
+    "asset": "idfcfirstbank.png",
+    "domain": "idfcfirstbank.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  },
+  "exl": {
+    "asset": "exl.png",
+    "domain": "exlservice.com",
+    "source": "Public favicon for the organisation domain, cached locally."
+  }
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Search employer career boards with clear filters or your personal job-search agent.">
+<meta name="theme-color" content="#203b60"><meta name="robots" content="noindex,nofollow">
+<title>JobHunt | Find your next role</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css?v=20261127.5">
+<link rel="stylesheet" href="/assets/refined.css?v=20261127.5">
+<script src="/assets/app.js?v=20261127.5" defer></script>
+</head>
+<body>
+<a href="#results-column" class="skip">Skip to jobs</a>
+<aside class="rail" id="sidebar" aria-label="Main navigation"><a class="logo-mark" href="/" aria-label="JobHunt home" title="JobHunt"><img src="/assets/logo.svg" width="48" height="48" alt=""><span class="brand-word">JobHunt</span></a><nav id="navigation"></nav><div class="rail-bottom"><span class="rail-name">JobHunt</span><button id="nav-collapse" type="button" class="icon-button" aria-label="Collapse navigation" aria-expanded="true" aria-controls="sidebar"></button></div></aside>
+<button id="nav-backdrop" class="nav-backdrop" type="button" aria-label="Close navigation" hidden></button><header class="topbar"><div class="mode-switch" role="group" aria-label="Search mode"><button type="button" data-mode="agent" id="agent-mode"><span aria-hidden="true">✧</span> Agent Search <small>AI</small></button><button type="button" data-mode="classic" id="classic-mode"><span aria-hidden="true">⌕</span> Classic Search</button></div><form id="quick-search" class="search-box"><label class="sr-only" for="query">Describe your job search</label><input id="query" placeholder="Job title or keyword" autocomplete="off"><button class="search-submit" id="quick-submit" type="submit" aria-label="Search jobs"></button></form><div class="identity" id="identity"></div></header>
+<main id="main" tabindex="-1"><h1 class="sr-only">Find your next role with JobHunt</h1><section class="search-header" aria-label="Search filters"><div id="filter-area"></div></section><div class="saved-search-row" id="saved-searches"></div>
+<div class="workspace chat-closed" id="workspace"><section class="results-column" id="results-column" aria-label="Job search results"><div id="view-heading"></div><div id="run-status" aria-live="polite"></div><div id="results"></div><div id="pagination"></div></section><aside class="agent-panel" id="agent-panel" aria-label="Search agent chat"><div class="chat-heading"><div><span class="agent-orb">✧</span><div><h2>Search agent</h2><span id="agent-presence">Ready when you are</span></div></div><button type="button" class="icon-button" id="close-chat" aria-label="Collapse agent chat"></button></div><div id="chat-content" class="chat-content" aria-live="polite"></div><div id="chat-context"></div><form id="chat-form" class="chat-form"><label class="sr-only" for="chat-input">Message your agent</label><textarea id="chat-input" rows="3" placeholder="How can we improve your search results?" maxlength="60000"></textarea><div class="composer-tools"><button class="icon-button attach" type="button" id="attach-resume" title="Attach resume" aria-label="Attach resume"><span aria-hidden="true">＋</span><span>Resume</span></button><input id="resume-file" type="file" accept=".pdf,.docx,.txt" hidden><label id="ai-option" class="ai-option" hidden><input type="checkbox" id="use-ai"> AI parsing</label><button class="send-button" type="submit" id="send-message" aria-label="Send message"></button></div><p class="composer-note" id="composer-note">Enter to send · Shift + Enter for a new line</p></form></aside></div>
+<footer><a href="/" class="footer-brand">JobHunt</a><span>Direct employer listings. Your filters, your next move.</span></footer>
+</main><button id="chat-toggle" class="floating-chat" type="button" aria-controls="agent-panel" aria-expanded="false"><span aria-hidden="true">✧</span> Agent chat</button>
+<dialog id="settings-dialog" aria-labelledby="settings-title"></dialog><dialog id="auth-dialog" aria-labelledby="auth-title"></dialog><dialog id="job-dialog" aria-labelledby="job-title"></dialog><div id="toast" role="status" aria-live="polite" hidden></div>
+</body></html>

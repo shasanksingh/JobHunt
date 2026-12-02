@@ -1,0 +1,5912 @@
+{
+  "source": "https://huggingface.co/datasets/kzahiri/state-of-ats-2026",
+  "revision": "7a3224bc1e54b8719776f1c51b274cd201a2c1db",
+  "license": "MIT",
+  "note": "Candidate directory, not a Fortune 500 ranking or verified live coverage. Dataset attribution is rechecked against public feeds before connection.",
+  "employers": [
+    {
+      "name": "Google",
+      "slug": "google",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Amazon",
+      "slug": "amazon",
+      "ats": "Internal ATS",
+      "career_host": "www.amazon.jobs",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Apple",
+      "slug": "apple",
+      "ats": "Internal ATS",
+      "career_host": "jobs.apple.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Microsoft",
+      "slug": "microsoft",
+      "ats": "Eightfold",
+      "career_host": "apply.careers.microsoft.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Meta",
+      "slug": "meta",
+      "ats": "Internal ATS",
+      "career_host": "www.metacareers.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Netflix",
+      "slug": "netflix",
+      "ats": "Eightfold",
+      "career_host": "netflix.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Salesforce",
+      "slug": "salesforce",
+      "ats": "Workday",
+      "career_host": "salesforce.wd12.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "JPMorgan Chase",
+      "slug": "jpmorgan-chase",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "jpmc.fa.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Goldman Sachs",
+      "slug": "goldman-sachs",
+      "ats": "Taleo",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Deloitte",
+      "slug": "deloitte",
+      "ats": "Avature",
+      "career_host": "apply.deloitte.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "McKinsey",
+      "slug": "mckinsey",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Tesla",
+      "slug": "tesla",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Uber",
+      "slug": "uber",
+      "ats": "iCIMS",
+      "career_host": "careers-uber.icims.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Airbnb",
+      "slug": "airbnb",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Stripe",
+      "slug": "stripe",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Adobe",
+      "slug": "adobe",
+      "ats": "Workday",
+      "career_host": "adobe.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Oracle",
+      "slug": "oracle",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NVIDIA",
+      "slug": "nvidia",
+      "ats": "Workday",
+      "career_host": "nvidia.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Intel",
+      "slug": "intel",
+      "ats": "Workday",
+      "career_host": "intel.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "IBM",
+      "slug": "ibm",
+      "ats": "Avature",
+      "career_host": "careers.ibm.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Spotify",
+      "slug": "spotify",
+      "ats": "Lever",
+      "career_host": "jobs.lever.co",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "LinkedIn",
+      "slug": "linkedin-company",
+      "ats": "Internal ATS",
+      "career_host": "www.linkedin.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Walmart",
+      "slug": "walmart",
+      "ats": "Workday",
+      "career_host": "careers.walmart.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Disney",
+      "slug": "disney",
+      "ats": "Workday",
+      "career_host": "disney.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Nike",
+      "slug": "nike",
+      "ats": "Workday",
+      "career_host": "nike.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "PwC",
+      "slug": "pwc",
+      "ats": "Workday",
+      "career_host": "pwc.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "EY",
+      "slug": "ey",
+      "ats": "SuccessFactors",
+      "career_host": "career5.successfactors.eu",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Accenture",
+      "slug": "accenture",
+      "ats": "Workday",
+      "career_host": "accenture.wd103.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cisco",
+      "slug": "cisco",
+      "ats": "Workday",
+      "career_host": "cisco.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Shopify",
+      "slug": "shopify",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "ByteDance",
+      "slug": "bytedance",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Snap",
+      "slug": "snap",
+      "ats": "Workday",
+      "career_host": "wd1.myworkdaysite.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Twitter",
+      "slug": "twitter",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Pinterest",
+      "slug": "pinterest",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Palantir",
+      "slug": "palantir",
+      "ats": "Lever",
+      "career_host": "jobs.lever.co",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Databricks",
+      "slug": "databricks",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Snowflake",
+      "slug": "snowflake",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Coinbase",
+      "slug": "coinbase",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Robinhood",
+      "slug": "robinhood",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Twilio",
+      "slug": "twilio",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Zoom",
+      "slug": "zoom",
+      "ats": "Workday",
+      "career_host": "zoom.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Slack",
+      "slug": "slack",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Dropbox",
+      "slug": "dropbox",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lyft",
+      "slug": "lyft",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "DoorDash",
+      "slug": "doordash",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Instacart",
+      "slug": "instacart",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Figma",
+      "slug": "figma",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Notion",
+      "slug": "notion",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Datadog",
+      "slug": "datadog",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "MongoDB",
+      "slug": "mongodb",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cloudflare",
+      "slug": "cloudflare",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Atlassian",
+      "slug": "atlassian",
+      "ats": "iCIMS",
+      "career_host": "careers-atlassian.icims.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "VMware",
+      "slug": "vmware",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "ServiceNow",
+      "slug": "servicenow",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Workday",
+      "slug": "workday",
+      "ats": "Workday",
+      "career_host": "workday.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Bank of America",
+      "slug": "bank-of-america",
+      "ats": "Workday",
+      "career_host": "ghr.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Morgan Stanley",
+      "slug": "morgan-stanley",
+      "ats": "Eightfold",
+      "career_host": "morganstanley.eightfold.ai",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Citigroup",
+      "slug": "citigroup",
+      "ats": "Eightfold",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Capital One",
+      "slug": "capital-one",
+      "ats": "Workday",
+      "career_host": "capitalone.wd12.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Visa",
+      "slug": "visa",
+      "ats": "Workday",
+      "career_host": "visa.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mastercard",
+      "slug": "mastercard",
+      "ats": "Workday",
+      "career_host": "mastercard.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Johnson & Johnson",
+      "slug": "johnson-and-johnson",
+      "ats": "Workday",
+      "career_host": "jj.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Pfizer",
+      "slug": "pfizer",
+      "ats": "Workday",
+      "career_host": "pfizer.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "UnitedHealth Group",
+      "slug": "unitedhealth-group",
+      "ats": "Taleo",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lockheed Martin",
+      "slug": "lockheed-martin",
+      "ats": "Kenexa BrassRing",
+      "career_host": "sjobs.brassring.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Boeing",
+      "slug": "boeing",
+      "ats": "Workday",
+      "career_host": "boeing.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Target",
+      "slug": "target",
+      "ats": "Workday",
+      "career_host": "target.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Costco",
+      "slug": "costco",
+      "ats": "iCIMS",
+      "career_host": "careers-costco.icims.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Wells Fargo",
+      "slug": "wells-fargo",
+      "ats": "Workday",
+      "career_host": "wd1.myworkdaysite.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "American Express",
+      "slug": "american-express",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "careers.americanexpress.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "BlackRock",
+      "slug": "blackrock",
+      "ats": "Workday",
+      "career_host": "blackrock.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Charles Schwab",
+      "slug": "charles-schwab",
+      "ats": "iCIMS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Fidelity Investments",
+      "slug": "fidelity-investments",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Vanguard",
+      "slug": "vanguard",
+      "ats": "Workday",
+      "career_host": "vanguard.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "State Street",
+      "slug": "state-street",
+      "ats": "Workday",
+      "career_host": "statestreet.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "BNY",
+      "slug": "bny-mellon",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "www.bny.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "U.S. Bank",
+      "slug": "us-bank",
+      "ats": "Workday",
+      "career_host": "usbank.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "PNC Financial",
+      "slug": "pnc-financial",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "TD Bank",
+      "slug": "td-bank",
+      "ats": "Workday",
+      "career_host": "td.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "HSBC",
+      "slug": "hsbc",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Barclays",
+      "slug": "barclays",
+      "ats": "Workday",
+      "career_host": "barclays.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Credit Suisse",
+      "slug": "credit-suisse",
+      "ats": "Kenexa BrassRing",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "UBS",
+      "slug": "ubs",
+      "ats": "Kenexa BrassRing",
+      "career_host": "jobs.ubs.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Deutsche Bank",
+      "slug": "deutsche-bank",
+      "ats": "Workday",
+      "career_host": "db.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lazard",
+      "slug": "lazard",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "icbpjb.fa.ocs.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Evercore",
+      "slug": "evercore",
+      "ats": "Oleeo",
+      "career_host": "evercore.tal.net",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Jefferies",
+      "slug": "jefferies",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "jefferies.tal.net",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Wells Fargo Advisors",
+      "slug": "wells-fargo-advisors",
+      "ats": "Workday",
+      "career_host": "wd1.myworkdaysite.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Raymond James",
+      "slug": "raymond-james",
+      "ats": "Workday",
+      "career_host": "raymondjames.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Edward Jones",
+      "slug": "edward-jones",
+      "ats": "Kenexa BrassRing",
+      "career_host": "sjobs.brassring.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Bridgewater Associates",
+      "slug": "bridgewater-associates",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Citadel",
+      "slug": "citadel",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Two Sigma",
+      "slug": "two-sigma",
+      "ats": "Avature",
+      "career_host": "careers.twosigma.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Jane Street",
+      "slug": "jane-street",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Point72",
+      "slug": "point72",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "DE Shaw",
+      "slug": "de-shaw",
+      "ats": "Internal ATS",
+      "career_host": "apply.deshaw.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Renaissance Technologies",
+      "slug": "renaissance-technologies",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hudson River Trading",
+      "slug": "hudson-river-trading",
+      "ats": "Greenhouse",
+      "career_host": "boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AQR Capital",
+      "slug": "aqr-capital",
+      "ats": "Greenhouse",
+      "career_host": "boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "MetLife",
+      "slug": "metlife",
+      "ats": "Avature",
+      "career_host": "metlife.avature.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Prudential Financial",
+      "slug": "prudential-financial",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Allstate",
+      "slug": "allstate",
+      "ats": "Workday",
+      "career_host": "allstate.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "State Farm",
+      "slug": "state-farm",
+      "ats": "iCIMS",
+      "career_host": "careers-statefarm.icims.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Progressive",
+      "slug": "progressive",
+      "ats": "Jobvite",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AIG",
+      "slug": "aig",
+      "ats": "Workday",
+      "career_host": "aig.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Liberty Mutual",
+      "slug": "liberty-mutual",
+      "ats": "Eightfold",
+      "career_host": "libertymutual.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "USAA",
+      "slug": "usaa",
+      "ats": "Workday",
+      "career_host": "usaa.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Travelers",
+      "slug": "travelers",
+      "ats": "Workday",
+      "career_host": "travelers.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Chubb",
+      "slug": "chubb",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Aflac",
+      "slug": "aflac",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Geico",
+      "slug": "geico",
+      "ats": "Workday",
+      "career_host": "geico.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Nationwide",
+      "slug": "nationwide",
+      "ats": "Workday",
+      "career_host": "nationwide.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Aon",
+      "slug": "aon",
+      "ats": "iCIMS",
+      "career_host": "careers-aon.icims.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Marsh McLennan",
+      "slug": "marsh-mclennan",
+      "ats": "Workday",
+      "career_host": "mmc.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lincoln Financial",
+      "slug": "lincoln-financial",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hartford Financial",
+      "slug": "hartford-financial",
+      "ats": "Workday",
+      "career_host": "thehartford.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Synchrony",
+      "slug": "synchrony",
+      "ats": "Workday",
+      "career_host": "synchronyfinancial.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Discover",
+      "slug": "discover",
+      "ats": "Workday",
+      "career_host": "discover.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Ally Financial",
+      "slug": "ally-financial",
+      "ats": "Avature",
+      "career_host": "ally.avature.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Oracle Cloud",
+      "slug": "oracle-cloud",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AWS",
+      "slug": "aws",
+      "ats": "Internal ATS",
+      "career_host": "www.amazon.jobs",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Google Cloud",
+      "slug": "google-cloud",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Azure",
+      "slug": "azure",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "DigitalOcean",
+      "slug": "digitalocean",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Linode",
+      "slug": "linode",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Heroku",
+      "slug": "heroku",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Vercel",
+      "slug": "vercel",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Netlify",
+      "slug": "netlify",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Fastly",
+      "slug": "fastly",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Akamai",
+      "slug": "akamai",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "fa-extu-saasfaprod1.fa.ocs.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Palo Alto Networks",
+      "slug": "palo-alto-networks",
+      "ats": "Workday",
+      "career_host": "paloaltonetworks.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-08",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Fortinet",
+      "slug": "fortinet",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "edel.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "CrowdStrike",
+      "slug": "crowdstrike",
+      "ats": "Workday",
+      "career_host": "crowdstrike.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "SentinelOne",
+      "slug": "sentinelone",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Okta",
+      "slug": "okta",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Zscaler",
+      "slug": "zscaler",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Splunk",
+      "slug": "splunk",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "New Relic",
+      "slug": "new-relic",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Elastic",
+      "slug": "elastic",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "PagerDuty",
+      "slug": "pagerduty",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "GitLab",
+      "slug": "gitlab",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "GitHub",
+      "slug": "github",
+      "ats": "iCIMS",
+      "career_host": "globalcareers-githubinc.icims.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Atlassian Jira",
+      "slug": "atlassian-jira",
+      "ats": "iCIMS",
+      "career_host": "globalcareers-atlassian.icims.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "HashiCorp",
+      "slug": "hashicorp",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Red Hat",
+      "slug": "red-hat",
+      "ats": "Workday",
+      "career_host": "redhat.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Canonical",
+      "slug": "canonical",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "MariaDB",
+      "slug": "mariadb",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.eu.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Confluent",
+      "slug": "confluent",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Snowflake AI",
+      "slug": "snowflake-ai",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "dbt Labs",
+      "slug": "dbt-labs",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Fivetran",
+      "slug": "fivetran",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Airbyte",
+      "slug": "airbyte",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Anthropic",
+      "slug": "anthropic",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "OpenAI",
+      "slug": "openai",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mistral AI",
+      "slug": "mistral-ai",
+      "ats": "Lever",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hugging Face",
+      "slug": "hugging-face",
+      "ats": "Workable",
+      "career_host": "apply.workable.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Scale AI",
+      "slug": "scale-ai",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "xAI",
+      "slug": "xai",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Perplexity",
+      "slug": "perplexity",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cohere",
+      "slug": "cohere",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cursor",
+      "slug": "cursor",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Glean",
+      "slug": "glean",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Notion AI",
+      "slug": "notion-ai",
+      "ats": "Ashby",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Plaid",
+      "slug": "plaid",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Brex",
+      "slug": "brex",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Ramp",
+      "slug": "ramp",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mercury",
+      "slug": "mercury",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Affirm",
+      "slug": "affirm",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Klarna",
+      "slug": "klarna",
+      "ats": "Deel",
+      "career_host": "jobs.deel.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Wise",
+      "slug": "wise",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Revolut",
+      "slug": "revolut",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Chime",
+      "slug": "chime",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "SoFi",
+      "slug": "sofi",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Block",
+      "slug": "block",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "PayPal",
+      "slug": "paypal",
+      "ats": "Eightfold",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Venmo",
+      "slug": "venmo",
+      "ats": "Eightfold",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Adyen",
+      "slug": "adyen",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Marqeta",
+      "slug": "marqeta",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "CVS Health",
+      "slug": "cvs-health",
+      "ats": "Workday",
+      "career_host": "cvshealth.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Walgreens",
+      "slug": "walgreens",
+      "ats": "Kenexa BrassRing",
+      "career_host": "sjobs.brassring.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cigna",
+      "slug": "cigna",
+      "ats": "Workday",
+      "career_host": "cigna.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Elevance Health",
+      "slug": "elevance-health",
+      "ats": "Workday",
+      "career_host": "elevancehealth.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Humana",
+      "slug": "humana",
+      "ats": "Workday",
+      "career_host": "humana.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Kaiser Permanente",
+      "slug": "kaiser-permanente",
+      "ats": "Taleo",
+      "career_host": "kp.taleo.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "HCA Healthcare",
+      "slug": "hca-healthcare",
+      "ats": "Workday",
+      "career_host": "hcahealthcare.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cleveland Clinic",
+      "slug": "cleveland-clinic",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mayo Clinic",
+      "slug": "mayo-clinic",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "fa-euwp-saasfaprod1.fa.ocs.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mass General Brigham",
+      "slug": "mass-general-brigham",
+      "ats": "Workday",
+      "career_host": "massgeneralbrigham.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Johns Hopkins",
+      "slug": "johns-hopkins",
+      "ats": "SuccessFactors",
+      "career_host": "jobs.hopkinsmedicine.org",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Northwell Health",
+      "slug": "northwell-health",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NewYork-Presbyterian",
+      "slug": "newyork-presbyterian",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Stanford Health",
+      "slug": "stanford-health",
+      "ats": "Workday",
+      "career_host": "stanfordmedicine.wd115.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "UCSF Health",
+      "slug": "ucsf-health",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "iazuqy.fa.ocs.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sutter Health",
+      "slug": "sutter-health",
+      "ats": "Workday",
+      "career_host": "sutterhealth.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Providence Health",
+      "slug": "providence-health",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Ascension",
+      "slug": "ascension",
+      "ats": "iCIMS",
+      "career_host": "careers-ascension.icims.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AdventHealth",
+      "slug": "adventhealth",
+      "ats": "Workday",
+      "career_host": "adventhealth.wd12.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Banner Health",
+      "slug": "banner-health",
+      "ats": "Workday",
+      "career_host": "bannerhealth.wd108.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Tenet Healthcare",
+      "slug": "tenet-healthcare",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "eodr.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Centene",
+      "slug": "centene",
+      "ats": "Workday",
+      "career_host": "centene.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Molina Healthcare",
+      "slug": "molina-healthcare",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "hckd.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "McKesson",
+      "slug": "mckesson",
+      "ats": "Workday",
+      "career_host": "mckesson.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cencora",
+      "slug": "amerisourcebergen",
+      "ats": "Workday",
+      "career_host": "careers.cencora.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cardinal Health",
+      "slug": "cardinal-health",
+      "ats": "Workday",
+      "career_host": "cardinalhealth.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Medtronic",
+      "slug": "medtronic",
+      "ats": "Workday",
+      "career_host": "medtronic.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Abbott",
+      "slug": "abbott",
+      "ats": "Workday",
+      "career_host": "abbott.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Stryker",
+      "slug": "stryker",
+      "ats": "Workday",
+      "career_host": "stryker.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Boston Scientific",
+      "slug": "boston-scientific",
+      "ats": "Eightfold",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Becton Dickinson",
+      "slug": "becton-dickinson",
+      "ats": "Workday",
+      "career_host": "bdx.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Baxter",
+      "slug": "baxter",
+      "ats": "Workday",
+      "career_host": "baxter.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Edwards Lifesciences",
+      "slug": "edwards-lifesciences",
+      "ats": "Workday",
+      "career_host": "edwards.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Intuitive Surgical",
+      "slug": "intuitive-surgical",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Illumina",
+      "slug": "illumina",
+      "ats": "Workday",
+      "career_host": "illumina.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Moderna",
+      "slug": "moderna",
+      "ats": "Workday",
+      "career_host": "modernatx.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "BioNTech",
+      "slug": "biontech",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Genentech",
+      "slug": "genentech",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Gilead Sciences",
+      "slug": "gilead-sciences",
+      "ats": "Workday",
+      "career_host": "gilead.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Amgen",
+      "slug": "amgen",
+      "ats": "Workday",
+      "career_host": "amgen.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Regeneron",
+      "slug": "regeneron",
+      "ats": "Workday",
+      "career_host": "regeneron.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Biogen",
+      "slug": "biogen",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Vertex Pharmaceuticals",
+      "slug": "vertex-pharmaceuticals",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Eli Lilly",
+      "slug": "eli-lilly",
+      "ats": "Workday",
+      "career_host": "lilly.wd115.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Merck",
+      "slug": "merck",
+      "ats": "Workday",
+      "career_host": "msd.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AbbVie",
+      "slug": "abbvie",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Bristol Myers Squibb",
+      "slug": "bristol-myers-squibb",
+      "ats": "Workday",
+      "career_host": "bristolmyerssquibb.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "GSK",
+      "slug": "gsk",
+      "ats": "Workday",
+      "career_host": "gsk.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AstraZeneca",
+      "slug": "astrazeneca",
+      "ats": "Eightfold",
+      "career_host": "astrazeneca.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sanofi",
+      "slug": "sanofi",
+      "ats": "Workday",
+      "career_host": "sanofi.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Novartis",
+      "slug": "novartis",
+      "ats": "Workday",
+      "career_host": "novartis.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Roche",
+      "slug": "roche",
+      "ats": "Workday",
+      "career_host": "roche.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Takeda",
+      "slug": "takeda",
+      "ats": "Workday",
+      "career_host": "takeda.wd502.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Bayer",
+      "slug": "bayer",
+      "ats": "Eightfold",
+      "career_host": "bayer.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Teva Pharmaceuticals",
+      "slug": "teva-pharmaceuticals",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Quest Diagnostics",
+      "slug": "quest-diagnostics",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "LabCorp",
+      "slug": "labcorp",
+      "ats": "Workday",
+      "career_host": "labcorp.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Thermo Fisher",
+      "slug": "thermo-fisher",
+      "ats": "Workday",
+      "career_host": "thermofisher.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Danaher",
+      "slug": "danaher",
+      "ats": "Workday",
+      "career_host": "danaher.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "KPMG",
+      "slug": "kpmg",
+      "ats": "Avature",
+      "career_host": "us-jobs.kpmg.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Bain & Company",
+      "slug": "bain-and-company",
+      "ats": "Avature",
+      "career_host": "careers.bain.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "BCG",
+      "slug": "bcg",
+      "ats": "Phenom People",
+      "career_host": "careers.bcg.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Oliver Wyman",
+      "slug": "oliver-wyman",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Kearney",
+      "slug": "at-kearney",
+      "ats": "Taleo",
+      "career_host": "kearney.taleo.net",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Roland Berger",
+      "slug": "roland-berger",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "L.E.K. Consulting",
+      "slug": "lek-consulting",
+      "ats": "Oleeo",
+      "career_host": "lek.tal.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Booz Allen Hamilton",
+      "slug": "booz-allen-hamilton",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Capgemini",
+      "slug": "capgemini",
+      "ats": "SuccessFactors",
+      "career_host": "careers.capgemini.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Infosys",
+      "slug": "infosys",
+      "ats": "Internal ATS",
+      "career_host": "career.infosys.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Tata Consultancy Services",
+      "slug": "tata-consultancy-services",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Wipro",
+      "slug": "wipro",
+      "ats": "SuccessFactors",
+      "career_host": "career55.sapsf.eu",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "HCL Technologies",
+      "slug": "hcl-technologies",
+      "ats": "SuccessFactors",
+      "career_host": "careers.hcltech.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cognizant",
+      "slug": "cognizant",
+      "ats": "Taleo",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "DXC Technology",
+      "slug": "dxc-technology",
+      "ats": "Workday",
+      "career_host": "dxctechnology.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Genpact",
+      "slug": "genpact",
+      "ats": "Workday",
+      "career_host": "genpact.wd108.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "WNS",
+      "slug": "wns",
+      "ats": "SmartRecruiters",
+      "career_host": "careers.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mu Sigma",
+      "slug": "mu-sigma",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "ZS Associates",
+      "slug": "zs-associates",
+      "ats": "iCIMS",
+      "career_host": "careers-zs.icims.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "FTI Consulting",
+      "slug": "fti-consulting",
+      "ats": "Taleo",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AlixPartners",
+      "slug": "alixpartners",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Huron Consulting",
+      "slug": "huron-consulting",
+      "ats": "Workday",
+      "career_host": "huron.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Home Depot",
+      "slug": "home-depot",
+      "ats": "Workday",
+      "career_host": "homedepot.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lowe's",
+      "slug": "lowes",
+      "ats": "Workday",
+      "career_host": "lowes.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Kroger",
+      "slug": "kroger",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "eluq.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Albertsons",
+      "slug": "albertsons",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "eofd.fa.us6.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Publix",
+      "slug": "publix",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Trader Joe's",
+      "slug": "trader-joes",
+      "ats": "Avature",
+      "career_host": "traderjoes.avature.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Whole Foods",
+      "slug": "whole-foods",
+      "ats": "Workday",
+      "career_host": "wholefoods.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Best Buy",
+      "slug": "best-buy",
+      "ats": "Workday",
+      "career_host": "bestbuy.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Macy's",
+      "slug": "macys",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "ebwh.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Nordstrom",
+      "slug": "nordstrom",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Kohl's",
+      "slug": "kohls",
+      "ats": "Workday",
+      "career_host": "kohls.wd504.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "JCPenney",
+      "slug": "jcpenney",
+      "ats": "iCIMS",
+      "career_host": "careers-jcpenney.icims.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "TJX Companies",
+      "slug": "tjx-companies",
+      "ats": "Workday",
+      "career_host": "wd1.myworkdaysite.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Ross Stores",
+      "slug": "ross-stores",
+      "ats": "Taleo",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Burlington",
+      "slug": "burlington",
+      "ats": "Workday",
+      "career_host": "burlington.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Marshalls",
+      "slug": "marshalls",
+      "ats": "Workday",
+      "career_host": "wd1.myworkdaysite.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Dollar Tree",
+      "slug": "dollar-tree",
+      "ats": "Workday",
+      "career_host": "dollartree.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Dollar General",
+      "slug": "dollar-general",
+      "ats": "iCIMS",
+      "career_host": "careers.dollargeneral.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Five Below",
+      "slug": "five-below",
+      "ats": "Workday",
+      "career_host": "fivebelow.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-09",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sephora",
+      "slug": "sephora",
+      "ats": "SuccessFactors",
+      "career_host": "career55.sapsf.eu",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Ulta Beauty",
+      "slug": "ulta-beauty",
+      "ats": "iCIMS",
+      "career_host": "ulta.icims.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lululemon",
+      "slug": "lululemon",
+      "ats": "Workday",
+      "career_host": "lululemon.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Athleta",
+      "slug": "athleta",
+      "ats": "Workday",
+      "career_host": "gapinc.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Gap",
+      "slug": "gap",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Old Navy",
+      "slug": "old-navy",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Banana Republic",
+      "slug": "banana-republic",
+      "ats": "Workday",
+      "career_host": "gapinc.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "American Eagle",
+      "slug": "american-eagle",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "hcml.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Abercrombie",
+      "slug": "abercrombie",
+      "ats": "SmartRecruiters",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "H&M",
+      "slug": "hm",
+      "ats": "SmartRecruiters",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Zara",
+      "slug": "zara",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Uniqlo",
+      "slug": "uniqlo",
+      "ats": "Workday",
+      "career_host": "fastretailing.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "IKEA",
+      "slug": "ikea",
+      "ats": "Avature",
+      "career_host": "ikea.avature.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Wayfair",
+      "slug": "wayfair",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Etsy",
+      "slug": "etsy",
+      "ats": "Workday",
+      "career_host": "etsy.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "eBay",
+      "slug": "ebay",
+      "ats": "Workday",
+      "career_host": "ebay.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Amazon Marketplace",
+      "slug": "amazon-marketplace",
+      "ats": "Internal ATS",
+      "career_host": "www.amazon.jobs",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Alibaba",
+      "slug": "alibaba",
+      "ats": "Internal ATS",
+      "career_host": "talent.alibaba.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "JD.com",
+      "slug": "jd-com",
+      "ats": "Internal ATS",
+      "career_host": "zhaopin.jd.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Pinduoduo",
+      "slug": "pinduoduo",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Shein",
+      "slug": "shein",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Temu",
+      "slug": "temu",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mercado Libre",
+      "slug": "mercado-libre",
+      "ats": "Eightfold",
+      "career_host": "mercadolibre.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Coupang",
+      "slug": "coupang",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Procter & Gamble",
+      "slug": "procter-and-gamble",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Unilever",
+      "slug": "unilever",
+      "ats": "Workday",
+      "career_host": "unilever.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Coca-Cola",
+      "slug": "coca-cola",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "PepsiCo",
+      "slug": "pepsico",
+      "ats": "iCIMS",
+      "career_host": "careers-pepsico.icims.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Nestle",
+      "slug": "nestle",
+      "ats": "SuccessFactors",
+      "career_host": "career2.successfactors.eu",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Kraft Heinz",
+      "slug": "kraft-heinz",
+      "ats": "Eightfold",
+      "career_host": "jobs.kraftheinz.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "General Mills",
+      "slug": "general-mills",
+      "ats": "iCIMS",
+      "career_host": "careers-generalmills.icims.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Kellanova",
+      "slug": "kelloggs",
+      "ats": "SuccessFactors",
+      "career_host": "jobs.kellanova.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mondelez",
+      "slug": "mondelez",
+      "ats": "Workday",
+      "career_host": "mdlz.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mars",
+      "slug": "mars",
+      "ats": "Workday",
+      "career_host": "mars.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hershey's",
+      "slug": "hersheys",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Colgate-Palmolive",
+      "slug": "colgate-palmolive",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Clorox",
+      "slug": "clorox",
+      "ats": "Workday",
+      "career_host": "clorox.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Kimberly-Clark",
+      "slug": "kimberly-clark",
+      "ats": "Workday",
+      "career_host": "kimberlyclark.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Reckitt Benckiser",
+      "slug": "reckitt-benckiser",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "L'Oreal",
+      "slug": "loreal",
+      "ats": "Avature",
+      "career_host": "careers.loreal.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Estee Lauder",
+      "slug": "estee-lauder",
+      "ats": "Eightfold",
+      "career_host": "elcompanies.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Beiersdorf",
+      "slug": "beiersdorf",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Diageo",
+      "slug": "diageo",
+      "ats": "Workday",
+      "career_host": "diageo.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AB InBev",
+      "slug": "ab-inbev",
+      "ats": "SmartRecruiters",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Constellation Brands",
+      "slug": "constellation-brands",
+      "ats": "Workday",
+      "career_host": "cbrands.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Heineken",
+      "slug": "heineken",
+      "ats": "SuccessFactors",
+      "career_host": "career5.successfactors.eu",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Molson Coors",
+      "slug": "molson-coors",
+      "ats": "SuccessFactors",
+      "career_host": "careers.molsoncoors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Tyson Foods",
+      "slug": "tyson-foods",
+      "ats": "Workday",
+      "career_host": "tysonfoods.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "JBS USA",
+      "slug": "jbs-usa",
+      "ats": "Jobvite",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cargill",
+      "slug": "cargill",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "ADM",
+      "slug": "adm",
+      "ats": "Kenexa BrassRing",
+      "career_host": "sjobs.brassring.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Bunge",
+      "slug": "bunge",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "John Deere",
+      "slug": "john-deere",
+      "ats": "Eightfold",
+      "career_host": "careers.deere.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AGCO",
+      "slug": "agco",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Corteva",
+      "slug": "corteva",
+      "ats": "Workday",
+      "career_host": "corteva.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "FMC",
+      "slug": "fmc",
+      "ats": "Workday",
+      "career_host": "fmc.wd12.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Ford",
+      "slug": "ford",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "General Motors",
+      "slug": "general-motors",
+      "ats": "Workday",
+      "career_host": "generalmotors.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Stellantis",
+      "slug": "stellantis",
+      "ats": "Workday",
+      "career_host": "stellantis.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Toyota",
+      "slug": "toyota",
+      "ats": "Workday",
+      "career_host": "toyota.wd503.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Honda",
+      "slug": "honda",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Nissan",
+      "slug": "nissan",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Volkswagen",
+      "slug": "volkswagen",
+      "ats": "SuccessFactors",
+      "career_host": "career5.successfactors.eu",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "BMW",
+      "slug": "bmw",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mercedes-Benz",
+      "slug": "mercedes-benz",
+      "ats": "BeeSite",
+      "career_host": "jobs.mercedes-benz.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Volvo",
+      "slug": "volvo",
+      "ats": "SuccessFactors",
+      "career_host": "career55.sapsf.eu",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hyundai",
+      "slug": "hyundai",
+      "ats": "SuccessFactors",
+      "career_host": "careers-americas.hyundai.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Kia",
+      "slug": "kia",
+      "ats": "SuccessFactors",
+      "career_host": "careers-americas.kia.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Subaru",
+      "slug": "subaru",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "hcal.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mazda",
+      "slug": "mazda",
+      "ats": "Workday",
+      "career_host": "wd5.myworkdaysite.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Rivian",
+      "slug": "rivian",
+      "ats": "iCIMS",
+      "career_host": "careers-rivian.icims.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lucid Motors",
+      "slug": "lucid-motors",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Ferrari",
+      "slug": "ferrari",
+      "ats": "SuccessFactors",
+      "career_host": "career55.sapsf.eu",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Porsche",
+      "slug": "porsche",
+      "ats": "BeeSite",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Audi",
+      "slug": "audi",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Polaris",
+      "slug": "polaris",
+      "ats": "Workday",
+      "career_host": "polaris.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Harley-Davidson",
+      "slug": "harley-davidson",
+      "ats": "SuccessFactors",
+      "career_host": "career8.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cummins",
+      "slug": "cummins",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "fa-espx-saasfaprod1.fa.ocs.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Caterpillar",
+      "slug": "caterpillar",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Deere & Company",
+      "slug": "deere-and-company",
+      "ats": "Eightfold",
+      "career_host": "careers.deere.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Honeywell",
+      "slug": "honeywell",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "ibqbjb.fa.ocs.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "3M",
+      "slug": "3m",
+      "ats": "Workday",
+      "career_host": "3m.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "GE Aerospace",
+      "slug": "ge-aerospace",
+      "ats": "Workday",
+      "career_host": "geaerospace.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "GE Healthcare",
+      "slug": "ge-healthcare",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "GE Vernova",
+      "slug": "ge-vernova",
+      "ats": "Workday",
+      "career_host": "gevernova.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Emerson",
+      "slug": "emerson",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "hdjq.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Eaton",
+      "slug": "eaton",
+      "ats": "Eightfold",
+      "career_host": "eaton.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Parker Hannifin",
+      "slug": "parker-hannifin",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Illinois Tool Works",
+      "slug": "illinois-tool-works",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Stanley Black & Decker",
+      "slug": "stanley-black-and-decker",
+      "ats": "Workday",
+      "career_host": "sbdinc.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Whirlpool",
+      "slug": "whirlpool",
+      "ats": "Eightfold",
+      "career_host": "whirlpool.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Dover",
+      "slug": "dover",
+      "ats": "SuccessFactors",
+      "career_host": "career2.successfactors.eu",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Rockwell Automation",
+      "slug": "rockwell-automation",
+      "ats": "Workday",
+      "career_host": "rockwellautomation.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Trane Technologies",
+      "slug": "trane-technologies",
+      "ats": "Workday",
+      "career_host": "tranetechnologies.wd12.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Carrier",
+      "slug": "carrier",
+      "ats": "Workday",
+      "career_host": "carrier.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "RTX",
+      "slug": "raytheon",
+      "ats": "Workday",
+      "career_host": "careers.rtx.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Northrop Grumman",
+      "slug": "northrop-grumman",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "General Dynamics",
+      "slug": "general-dynamics",
+      "ats": "iCIMS",
+      "career_host": "careers-generaldynamics.icims.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "L3Harris",
+      "slug": "l3harris",
+      "ats": "SuccessFactors",
+      "career_host": "careers.l3harris.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "BAE Systems",
+      "slug": "bae-systems",
+      "ats": "Kenexa BrassRing",
+      "career_host": "jobs.baesystems.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Leidos",
+      "slug": "leidos",
+      "ats": "Workday",
+      "career_host": "leidos.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "SAIC",
+      "slug": "saic",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "CACI",
+      "slug": "caci",
+      "ats": "Workday",
+      "career_host": "caci.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Booz Allen",
+      "slug": "booz-allen",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Maxar",
+      "slug": "maxar",
+      "ats": "Workday",
+      "career_host": "maxar.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Anduril",
+      "slug": "anduril",
+      "ats": "Greenhouse",
+      "career_host": "boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "SpaceX",
+      "slug": "spacex",
+      "ats": "Greenhouse",
+      "career_host": "boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Blue Origin",
+      "slug": "blue-origin",
+      "ats": "Workday",
+      "career_host": "blueorigin.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Rocket Lab",
+      "slug": "rocket-lab",
+      "ats": "Workday",
+      "career_host": "rocketlab.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sierra Space",
+      "slug": "sierra-space",
+      "ats": "Workday",
+      "career_host": "sierraspace.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Pratt & Whitney",
+      "slug": "pratt-and-whitney",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Collins Aerospace",
+      "slug": "collins-aerospace",
+      "ats": "Workday",
+      "career_host": "globalhr.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Spirit AeroSystems",
+      "slug": "spirit-aerosystems",
+      "ats": "iCIMS",
+      "career_host": "careers-spiritaero.icims.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Textron",
+      "slug": "textron",
+      "ats": "Taleo",
+      "career_host": "textron.taleo.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Embraer",
+      "slug": "embraer",
+      "ats": "Gupy",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Airbus",
+      "slug": "airbus",
+      "ats": "Workday",
+      "career_host": "ag.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Bombardier",
+      "slug": "bombardier",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "ExxonMobil",
+      "slug": "exxonmobil",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Chevron",
+      "slug": "chevron",
+      "ats": "Workday",
+      "career_host": "chevron.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Shell",
+      "slug": "shell",
+      "ats": "Workday",
+      "career_host": "shell.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "BP",
+      "slug": "bp",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "TotalEnergies",
+      "slug": "totalenergies",
+      "ats": "Avature",
+      "career_host": "jobs.totalenergies.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "ConocoPhillips",
+      "slug": "conocophillips",
+      "ats": "Workday",
+      "career_host": "conocophillips.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Marathon Petroleum",
+      "slug": "marathon-petroleum",
+      "ats": "Workday",
+      "career_host": "mpc.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Valero",
+      "slug": "valero",
+      "ats": "Taleo",
+      "career_host": "valero.taleo.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Phillips 66",
+      "slug": "phillips-66",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Halliburton",
+      "slug": "halliburton",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "SLB",
+      "slug": "schlumberger",
+      "ats": "Eightfold",
+      "career_host": "slb.eightfold.ai",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Baker Hughes",
+      "slug": "baker-hughes",
+      "ats": "Workday",
+      "career_host": "bakerhughes.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NextEra Energy",
+      "slug": "nextera-energy",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Duke Energy",
+      "slug": "duke-energy",
+      "ats": "Workday",
+      "career_host": "dukeenergy.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Southern Company",
+      "slug": "southern-company",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Dominion Energy",
+      "slug": "dominion-energy",
+      "ats": "SuccessFactors",
+      "career_host": "career8.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Exelon",
+      "slug": "exelon",
+      "ats": "iCIMS",
+      "career_host": "careers-exeloncorp.icims.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "PG&E",
+      "slug": "pge",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Edison International",
+      "slug": "edison-international",
+      "ats": "SuccessFactors",
+      "career_host": "www.edisoncareers.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "American Electric Power",
+      "slug": "american-electric-power",
+      "ats": "Workday",
+      "career_host": "aep.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Xcel Energy",
+      "slug": "xcel-energy",
+      "ats": "Workday",
+      "career_host": "xcelenergy.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sempra Energy",
+      "slug": "sempra-energy",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Enbridge",
+      "slug": "enbridge",
+      "ats": "Workday",
+      "career_host": "enbridge.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Kinder Morgan",
+      "slug": "kinder-morgan",
+      "ats": "PeopleFluent",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Williams Companies",
+      "slug": "williams-companies",
+      "ats": "Workday",
+      "career_host": "williams.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sunrun",
+      "slug": "sunrun",
+      "ats": "Workday",
+      "career_host": "sunrun.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "First Solar",
+      "slug": "first-solar",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "fa-esbv-saasfaprod1.fa.ocs.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Enphase Energy",
+      "slug": "enphase-energy",
+      "ats": "Jobvite",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Plug Power",
+      "slug": "plug-power",
+      "ats": "Workday",
+      "career_host": "plugpower.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Bloom Energy",
+      "slug": "bloom-energy",
+      "ats": "Workday",
+      "career_host": "bloomenergy.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AT&T",
+      "slug": "att",
+      "ats": "Workday",
+      "career_host": "att.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Verizon",
+      "slug": "verizon",
+      "ats": "Workday",
+      "career_host": "verizon.wd12.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "T-Mobile",
+      "slug": "t-mobile",
+      "ats": "Workday",
+      "career_host": "tmobile.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Comcast",
+      "slug": "comcast",
+      "ats": "Workday",
+      "career_host": "comcast.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-10",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Charter Communications",
+      "slug": "charter-communications",
+      "ats": "iCIMS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cox Communications",
+      "slug": "cox-communications",
+      "ats": "Workday",
+      "career_host": "cox.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Vodafone",
+      "slug": "vodafone",
+      "ats": "Eightfold",
+      "career_host": "jobs.vodafone.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "BT Group",
+      "slug": "bt-group",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Deutsche Telekom",
+      "slug": "deutsche-telekom",
+      "ats": "SuccessFactors",
+      "career_host": "rec.telekom.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Orange",
+      "slug": "orange",
+      "ats": "Workday",
+      "career_host": "orange.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NTT",
+      "slug": "ntt",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "SoftBank",
+      "slug": "softbank",
+      "ats": "Herp",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "America Movil",
+      "slug": "america-movil",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Telefonica",
+      "slug": "telefonica",
+      "ats": "SuccessFactors",
+      "career_host": "career5.successfactors.eu",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Warner Bros. Discovery",
+      "slug": "warner-bros-discovery",
+      "ats": "Workday",
+      "career_host": "warnerbros.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NBCUniversal",
+      "slug": "nbcuniversal",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Paramount",
+      "slug": "paramount",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Fox",
+      "slug": "fox",
+      "ats": "Workday",
+      "career_host": "fox.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sony Pictures",
+      "slug": "sony-pictures",
+      "ats": "Workday",
+      "career_host": "spe.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lionsgate",
+      "slug": "lionsgate",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AMC Networks",
+      "slug": "amc-networks",
+      "ats": "Workday",
+      "career_host": "amcn.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "The New York Times",
+      "slug": "new-york-times",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Washington Post",
+      "slug": "washington-post",
+      "ats": "Workday",
+      "career_host": "washpost.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Wall Street Journal",
+      "slug": "wall-street-journal",
+      "ats": "Workday",
+      "career_host": "dowjones.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Bloomberg",
+      "slug": "bloomberg",
+      "ats": "Avature",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Reuters",
+      "slug": "reuters",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Dow Jones",
+      "slug": "dow-jones",
+      "ats": "Workday",
+      "career_host": "dowjones.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hearst",
+      "slug": "hearst",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Conde Nast",
+      "slug": "conde-nast",
+      "ats": "Workday",
+      "career_host": "condenast.wd115.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Vox Media",
+      "slug": "vox-media",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "BuzzFeed",
+      "slug": "buzzfeed",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Spotify Studios",
+      "slug": "spotify-studios",
+      "ats": "Lever",
+      "career_host": "jobs.lever.co",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Universal Music Group",
+      "slug": "universal-music-group",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Warner Music Group",
+      "slug": "warner-music-group",
+      "ats": "Workday",
+      "career_host": "wmg.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sony Music",
+      "slug": "sony-music",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Live Nation",
+      "slug": "live-nation",
+      "ats": "Workday",
+      "career_host": "livenation.wd503.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Marriott",
+      "slug": "marriott",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "ejwl.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hilton",
+      "slug": "hilton",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "jobs.hilton.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hyatt",
+      "slug": "hyatt",
+      "ats": "Taleo",
+      "career_host": "hyatt.taleo.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "IHG",
+      "slug": "ihg",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "fa-evax-saasfaprod1.fa.ocs.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Wyndham",
+      "slug": "wyndham",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Choice Hotels",
+      "slug": "choice-hotels",
+      "ats": "Workday",
+      "career_host": "choicehotels.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Accor",
+      "slug": "accor",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Four Seasons",
+      "slug": "four-seasons",
+      "ats": "Workday",
+      "career_host": "fourseasons.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mandarin Oriental",
+      "slug": "mandarin-oriental",
+      "ats": "SmartRecruiters",
+      "career_host": "careers.mandarinoriental.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Ritz-Carlton",
+      "slug": "ritz-carlton",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "MGM Resorts",
+      "slug": "mgm-resorts",
+      "ats": "Workday",
+      "career_host": "mgmresorts.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Wynn Resorts",
+      "slug": "wynn-resorts",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Caesars Entertainment",
+      "slug": "caesars-entertainment",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Las Vegas Sands",
+      "slug": "las-vegas-sands",
+      "ats": "Workday",
+      "career_host": "sands.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Royal Caribbean",
+      "slug": "royal-caribbean",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Carnival",
+      "slug": "carnival",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Norwegian Cruise Line",
+      "slug": "norwegian-cruise-line",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "McDonald's",
+      "slug": "mcdonalds",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Starbucks",
+      "slug": "starbucks",
+      "ats": "Eightfold",
+      "career_host": "starbucks.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Chipotle",
+      "slug": "chipotle",
+      "ats": "Workday",
+      "career_host": "chipotle.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Yum! Brands",
+      "slug": "yum-brands",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "eczd.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "KFC",
+      "slug": "kfc",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "eczd.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Taco Bell",
+      "slug": "taco-bell",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "eczd.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Pizza Hut",
+      "slug": "pizza-hut",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Subway",
+      "slug": "subway",
+      "ats": "Dayforce",
+      "career_host": "careers.subway.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Burger King",
+      "slug": "burger-king",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Wendy's",
+      "slug": "wendys",
+      "ats": "iCIMS",
+      "career_host": "careers-wendys.icims.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Dunkin'",
+      "slug": "dunkin",
+      "ats": "Paradox",
+      "career_host": "careers.dunkindonuts.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Domino's",
+      "slug": "dominos",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Papa John's",
+      "slug": "papa-johns",
+      "ats": "Workday",
+      "career_host": "papajohns.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Panera Bread",
+      "slug": "panera-bread",
+      "ats": "Workday",
+      "career_host": "panerabread.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Chick-fil-A",
+      "slug": "chick-fil-a",
+      "ats": "iCIMS",
+      "career_host": "careers-chickfila.icims.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sweetgreen",
+      "slug": "sweetgreen",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cava",
+      "slug": "cava",
+      "ats": "Harri",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Shake Shack",
+      "slug": "shake-shack",
+      "ats": "Workday",
+      "career_host": "shakeshack.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "In-N-Out Burger",
+      "slug": "in-n-out-burger",
+      "ats": "Avature",
+      "career_host": "talent.innout.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Five Guys",
+      "slug": "five-guys",
+      "ats": "Phenom People",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Olive Garden",
+      "slug": "olive-garden",
+      "ats": "Paradox",
+      "career_host": "jobs.olivegarden.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cheesecake Factory",
+      "slug": "cheesecake-factory",
+      "ats": "iCIMS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Texas Roadhouse",
+      "slug": "texas-roadhouse",
+      "ats": "Phenom People",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cracker Barrel",
+      "slug": "cracker-barrel",
+      "ats": "Workday",
+      "career_host": "cbrlgroup.wd503.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "IHOP",
+      "slug": "ihop",
+      "ats": "Workday",
+      "career_host": "dinebrands.wd503.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Denny's",
+      "slug": "dennys",
+      "ats": "Workday",
+      "career_host": "dennys.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Applebee's",
+      "slug": "applebees",
+      "ats": "Workday",
+      "career_host": "dinebrands.wd503.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Buffalo Wild Wings",
+      "slug": "buffalo-wild-wings",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Darden Restaurants",
+      "slug": "darden-restaurants",
+      "ats": "Paradox",
+      "career_host": "darden.paradox.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "FedEx",
+      "slug": "fedex",
+      "ats": "Workday",
+      "career_host": "fedex.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "UPS",
+      "slug": "ups",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "USPS",
+      "slug": "usps",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "DHL",
+      "slug": "dhl",
+      "ats": "Avature",
+      "career_host": "careers.dhl.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "XPO Logistics",
+      "slug": "xpo-logistics",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "C.H. Robinson",
+      "slug": "ch-robinson",
+      "ats": "Workday",
+      "career_host": "chrobinson.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Expeditors",
+      "slug": "expeditors",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "J.B. Hunt",
+      "slug": "jb-hunt",
+      "ats": "Workday",
+      "career_host": "jbhunt.wd501.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Schneider National",
+      "slug": "schneider-national",
+      "ats": "Taleo",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "YRC Worldwide",
+      "slug": "yrc-worldwide",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Old Dominion Freight Line",
+      "slug": "old-dominion-freight-line",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Werner Enterprises",
+      "slug": "werner-enterprises",
+      "ats": "Workday",
+      "career_host": "werner.wd501.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Knight-Swift",
+      "slug": "knight-swift",
+      "ats": "Jobvite",
+      "career_host": "jobs.jobvite.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Maersk",
+      "slug": "maersk",
+      "ats": "Workday",
+      "career_host": "maersk.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Kuehne+Nagel",
+      "slug": "kuehne-nagel",
+      "ats": "Phenom People",
+      "career_host": "jobs.kuehne-nagel.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Delta Air Lines",
+      "slug": "delta-air-lines",
+      "ats": "Avature",
+      "career_host": "delta.avature.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "United Airlines",
+      "slug": "united-airlines",
+      "ats": "Taleo",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "American Airlines",
+      "slug": "american-airlines",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Southwest Airlines",
+      "slug": "southwest-airlines",
+      "ats": "Workday",
+      "career_host": "swa.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "JetBlue",
+      "slug": "jetblue",
+      "ats": "SuccessFactors",
+      "career_host": "career8.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Alaska Airlines",
+      "slug": "alaska-airlines",
+      "ats": "iCIMS",
+      "career_host": "careers-alaskaair.icims.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Spirit Airlines",
+      "slug": "spirit-airlines",
+      "ats": "iCIMS",
+      "career_host": "externalportal-spirit.icims.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Frontier Airlines",
+      "slug": "frontier-airlines",
+      "ats": "UKG Pro",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hawaiian Airlines",
+      "slug": "hawaiian-airlines",
+      "ats": "iCIMS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lufthansa",
+      "slug": "lufthansa",
+      "ats": "BeeSite",
+      "career_host": "apply.lufthansagroup.careers",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "British Airways",
+      "slug": "british-airways",
+      "ats": "eArcu",
+      "career_host": "apply.ba.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Air France-KLM",
+      "slug": "air-france-klm",
+      "ats": "Cegid Talentsoft",
+      "career_host": "recrutement.airfrance.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Emirates",
+      "slug": "emirates",
+      "ats": "Avature",
+      "career_host": "www.emiratesgroupcareers.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Qatar Airways",
+      "slug": "qatar-airways",
+      "ats": "Taleo",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Singapore Airlines",
+      "slug": "singapore-airlines",
+      "ats": "SuccessFactors",
+      "career_host": "career44.sapsf.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cathay Pacific",
+      "slug": "cathay-pacific",
+      "ats": "Lumesse TalentLink",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Union Pacific",
+      "slug": "union-pacific",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "BNSF Railway",
+      "slug": "bnsf-railway",
+      "ats": "Phenom People",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "CSX",
+      "slug": "csx",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "fa-eowa-saasfaprod1.fa.ocs.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Norfolk Southern",
+      "slug": "norfolk-southern",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Canadian National Railway",
+      "slug": "canadian-national-railway",
+      "ats": "Cornerstone OnDemand",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "CBRE",
+      "slug": "cbre",
+      "ats": "Avature",
+      "career_host": "careers.cbre.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "JLL",
+      "slug": "jll",
+      "ats": "Workday",
+      "career_host": "jll.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cushman & Wakefield",
+      "slug": "cushman-wakefield",
+      "ats": "Workday",
+      "career_host": "cw.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Colliers",
+      "slug": "colliers",
+      "ats": "Workday",
+      "career_host": "colliers.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Newmark",
+      "slug": "newmark",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Marcus & Millichap",
+      "slug": "marcus-millichap",
+      "ats": "Workday",
+      "career_host": "marcusmillichap.wd108.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Compass",
+      "slug": "compass",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Redfin",
+      "slug": "redfin",
+      "ats": "Workday",
+      "career_host": "redfin.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Zillow",
+      "slug": "zillow",
+      "ats": "Workday",
+      "career_host": "zillow.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Realtor.com",
+      "slug": "realtor-com",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Opendoor",
+      "slug": "opendoor",
+      "ats": "Rippling",
+      "career_host": "ats.rippling.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Keller Williams",
+      "slug": "keller-williams",
+      "ats": "ADP",
+      "career_host": "myjobs.adp.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "RE/MAX",
+      "slug": "remax",
+      "ats": "UKG Pro",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Coldwell Banker",
+      "slug": "coldwell-banker",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "ibmqjb.fa.ocs.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Berkshire Hathaway HomeServices",
+      "slug": "berkshire-hathaway-homeservices",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Prologis",
+      "slug": "prologis",
+      "ats": "Workday",
+      "career_host": "prologis.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Simon Property Group",
+      "slug": "simon-property-group",
+      "ats": "Workday",
+      "career_host": "simon.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Equinix",
+      "slug": "equinix",
+      "ats": "Workday",
+      "career_host": "equinix.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Digital Realty",
+      "slug": "digital-realty",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "hdep.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Bechtel",
+      "slug": "bechtel",
+      "ats": "Kenexa BrassRing",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Fluor",
+      "slug": "fluor",
+      "ats": "Eightfold",
+      "career_host": "fluor.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AECOM",
+      "slug": "aecom",
+      "ats": "SmartRecruiters",
+      "career_host": "careers.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Jacobs",
+      "slug": "jacobs",
+      "ats": "Taleo",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Skanska",
+      "slug": "skanska",
+      "ats": "iCIMS",
+      "career_host": "careers-skanska.icims.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Turner Construction",
+      "slug": "turner-construction",
+      "ats": "Cornerstone OnDemand",
+      "career_host": "turnerconstruction.csod.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Whiting-Turner",
+      "slug": "whiting-turner",
+      "ats": "SilkRoad",
+      "career_host": "jobs.silkroad.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Suffolk Construction",
+      "slug": "suffolk-construction",
+      "ats": "iCIMS",
+      "career_host": "careers-suffolkconstruction.icims.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "DPR Construction",
+      "slug": "dpr-construction",
+      "ats": "Workday",
+      "career_host": "mydpr.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hensel Phelps",
+      "slug": "hensel-phelps",
+      "ats": "SuccessFactors",
+      "career_host": "careers.henselphelps.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mortenson",
+      "slug": "mortenson",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "McCarthy Building",
+      "slug": "mccarthy-building",
+      "ats": "Jobvite",
+      "career_host": "app.jobvite.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "KBR",
+      "slug": "kbr",
+      "ats": "Workday",
+      "career_host": "kbr.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "WSP",
+      "slug": "wsp",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Stantec",
+      "slug": "stantec",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "HDR",
+      "slug": "hdr",
+      "ats": "Taleo",
+      "career_host": "hdr.taleo.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Parsons",
+      "slug": "parsons",
+      "ats": "Workday",
+      "career_host": "parsons.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-11",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "D.R. Horton",
+      "slug": "dr-horton",
+      "ats": "Taleo",
+      "career_host": "drhorton.taleo.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lennar",
+      "slug": "lennar",
+      "ats": "Workday",
+      "career_host": "lennar.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "PulteGroup",
+      "slug": "pultegroup",
+      "ats": "Workday",
+      "career_host": "pultegroup.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "KB Home",
+      "slug": "kb-home",
+      "ats": "iCIMS",
+      "career_host": "careers-kbhome.icims.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Toll Brothers",
+      "slug": "toll-brothers",
+      "ats": "iCIMS",
+      "career_host": "careers-tollbrothers.icims.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NVR",
+      "slug": "nvr",
+      "ats": "Taleo",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NFL",
+      "slug": "nfl",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NBA",
+      "slug": "nba",
+      "ats": "Workday",
+      "career_host": "nba.wd108.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "MLB",
+      "slug": "mlb",
+      "ats": "Greenhouse",
+      "career_host": "boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NHL",
+      "slug": "nhl",
+      "ats": "Teamwork Online",
+      "career_host": "www.nhl.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "MLS",
+      "slug": "mls",
+      "ats": "iCIMS",
+      "career_host": "careers-mlssoccer.icims.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "WWE",
+      "slug": "wwe",
+      "ats": "Workday",
+      "career_host": "wwecorp.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "UFC",
+      "slug": "ufc",
+      "ats": "Workday",
+      "career_host": "wwecorp.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "WME Group",
+      "slug": "endeavor",
+      "ats": "Workday",
+      "career_host": "wmegrp.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "ESPN",
+      "slug": "espn",
+      "ats": "Workday",
+      "career_host": "disney.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "DraftKings",
+      "slug": "draftkings",
+      "ats": "Workday",
+      "career_host": "draftkings.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "FanDuel",
+      "slug": "fanduel",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Penn Entertainment",
+      "slug": "penn-entertainment",
+      "ats": "iCIMS",
+      "career_host": "careers-pennentertainment.icims.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "EA Sports",
+      "slug": "ea-sports",
+      "ats": "gr8people",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Electronic Arts",
+      "slug": "electronic-arts",
+      "ats": "Avature",
+      "career_host": "jobs.ea.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Take-Two Interactive",
+      "slug": "take-two-interactive",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Activision Blizzard",
+      "slug": "activision-blizzard",
+      "ats": "Workday",
+      "career_host": "xboxgaming.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Riot Games",
+      "slug": "riot-games",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Epic Games",
+      "slug": "epic-games",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Unity",
+      "slug": "unity",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Roblox",
+      "slug": "roblox",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Niantic Spatial",
+      "slug": "niantic",
+      "ats": "Ashby",
+      "career_host": "api.ashbyhq.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Discord",
+      "slug": "discord",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Twitch",
+      "slug": "twitch",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "YouTube",
+      "slug": "youtube",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "TikTok",
+      "slug": "tiktok",
+      "ats": "Internal ATS",
+      "career_host": "careers.tiktok.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Reddit",
+      "slug": "reddit",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Tumblr",
+      "slug": "tumblr",
+      "ats": "Greenhouse",
+      "career_host": "my.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Quora",
+      "slug": "quora",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Medium",
+      "slug": "medium",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Substack",
+      "slug": "substack",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Pearson",
+      "slug": "pearson",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "McGraw Hill",
+      "slug": "mcgraw-hill",
+      "ats": "iCIMS",
+      "career_host": "careers-mheducation.icims.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Houghton Mifflin Harcourt",
+      "slug": "houghton-mifflin-harcourt",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cengage",
+      "slug": "cengage",
+      "ats": "Workday",
+      "career_host": "cengage.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Wiley",
+      "slug": "wiley",
+      "ats": "Workday",
+      "career_host": "wiley.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Chegg",
+      "slug": "chegg",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Coursera",
+      "slug": "coursera",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Udemy",
+      "slug": "udemy",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "edX",
+      "slug": "edx",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Khan Academy",
+      "slug": "khan-academy",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Duolingo",
+      "slug": "duolingo",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Byju's",
+      "slug": "byjus",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "2U",
+      "slug": "2u",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Stride",
+      "slug": "stride",
+      "ats": "Workday",
+      "career_host": "strideinc.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Booking.com",
+      "slug": "booking-com",
+      "ats": "iCIMS",
+      "career_host": "jobs.booking.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Expedia",
+      "slug": "expedia",
+      "ats": "Workday",
+      "career_host": "expedia.wd108.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Priceline",
+      "slug": "priceline",
+      "ats": "Workday",
+      "career_host": "priceline.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Tripadvisor",
+      "slug": "tripadvisor",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Kayak",
+      "slug": "kayak",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hotels.com",
+      "slug": "hotels-com",
+      "ats": "Workday",
+      "career_host": "expedia.wd108.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Vrbo",
+      "slug": "vrbo",
+      "ats": "Workday",
+      "career_host": "expedia.wd108.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "TripActions",
+      "slug": "tripactions",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hopper",
+      "slug": "hopper",
+      "ats": "Ashby",
+      "career_host": "jobs.ashbyhq.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sabre",
+      "slug": "sabre",
+      "ats": "Workday",
+      "career_host": "sabre.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Amadeus",
+      "slug": "amadeus",
+      "ats": "Workday",
+      "career_host": "amadeus.wd502.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "U.S. Department of Defense",
+      "slug": "us-department-of-defense",
+      "ats": "USAJobs",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "U.S. Department of State",
+      "slug": "us-department-of-state",
+      "ats": "USAJobs",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NASA",
+      "slug": "nasa",
+      "ats": "USAJobs",
+      "career_host": "usajobs.gov",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "FBI",
+      "slug": "fbi",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "CIA",
+      "slug": "cia",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NSA",
+      "slug": "nsa",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "DARPA",
+      "slug": "darpa",
+      "ats": "USAJobs",
+      "career_host": "www.usajobs.gov",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "CDC",
+      "slug": "cdc",
+      "ats": "USAJobs",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NIH",
+      "slug": "nih",
+      "ats": "USAJobs",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "FDA",
+      "slug": "fda",
+      "ats": "USAJobs",
+      "career_host": "www.usajobs.gov",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "EPA",
+      "slug": "epa",
+      "ats": "USAJobs",
+      "career_host": "www.usajobs.gov",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "IRS",
+      "slug": "irs",
+      "ats": "USAJobs",
+      "career_host": "usajobs.gov",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Department of Energy",
+      "slug": "department-of-energy",
+      "ats": "USAJobs",
+      "career_host": "www.usajobs.gov",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "World Bank",
+      "slug": "world-bank",
+      "ats": "Cornerstone OnDemand",
+      "career_host": "worldbankgroup.csod.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "United Nations",
+      "slug": "united-nations",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "RAND Corporation",
+      "slug": "rand-corporation",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "MITRE",
+      "slug": "mitre",
+      "ats": "Workday",
+      "career_host": "mitre.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Snap Inc.",
+      "slug": "snap-inc",
+      "ats": "Workday",
+      "career_host": "wd1.myworkdaysite.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Asana",
+      "slug": "asana",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Monday.com",
+      "slug": "monday-com",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Smartsheet",
+      "slug": "smartsheet",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Box",
+      "slug": "box",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "DocuSign",
+      "slug": "docusign",
+      "ats": "iCIMS",
+      "career_host": "careers-docusign.icims.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "HubSpot",
+      "slug": "hubspot",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Zendesk",
+      "slug": "zendesk",
+      "ats": "Workday",
+      "career_host": "zendesk.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Freshworks",
+      "slug": "freshworks",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Intuit",
+      "slug": "intuit",
+      "ats": "Avature",
+      "career_host": "jobs.intuit.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "TurboTax",
+      "slug": "turbotax",
+      "ats": "Avature",
+      "career_host": "jobs.intuit.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "QuickBooks",
+      "slug": "quickbooks",
+      "ats": "Avature",
+      "career_host": "jobs.intuit.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "SAP",
+      "slug": "sap",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sage",
+      "slug": "sage",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Autodesk",
+      "slug": "autodesk",
+      "ats": "Workday",
+      "career_host": "autodesk.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Pixar",
+      "slug": "pixar",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Epic Systems",
+      "slug": "epic-systems",
+      "ats": "Avature",
+      "career_host": "epic.avature.net",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cerner",
+      "slug": "cerner",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Veradigm",
+      "slug": "allscripts",
+      "ats": "Workday",
+      "career_host": "veradigm.wd12.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Veeva Systems",
+      "slug": "veeva-systems",
+      "ats": "Lever",
+      "career_host": "jobs.lever.co",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "IQVIA",
+      "slug": "iqvia",
+      "ats": "Workday",
+      "career_host": "iqvia.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Charles River Laboratories",
+      "slug": "charles-river-laboratories",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lonza",
+      "slug": "lonza",
+      "ats": "Workday",
+      "career_host": "lonza.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Catalent",
+      "slug": "catalent",
+      "ats": "Workday",
+      "career_host": "catalent.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cintas",
+      "slug": "cintas",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Ecolab",
+      "slug": "ecolab",
+      "ats": "Workday",
+      "career_host": "ecolab.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sherwin-Williams",
+      "slug": "sherwin-williams",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "ejhp.fa.us6.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "PPG",
+      "slug": "ppg",
+      "ats": "Workday",
+      "career_host": "ppg.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Dow",
+      "slug": "dow",
+      "ats": "Workday",
+      "career_host": "dow.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "DuPont",
+      "slug": "dupont",
+      "ats": "Workday",
+      "career_host": "dupont.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "LyondellBasell",
+      "slug": "lyondellbasell",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Linde",
+      "slug": "linde",
+      "ats": "Cornerstone OnDemand",
+      "career_host": "linde.csod.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Air Products",
+      "slug": "air-products",
+      "ats": "Workday",
+      "career_host": "airproducts.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Praxair",
+      "slug": "praxair",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "International Paper",
+      "slug": "international-paper",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "iazbqy.fa.ocs.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Smurfit Westrock",
+      "slug": "westrock",
+      "ats": "Avature",
+      "career_host": "www.smurfitwestrock.com",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Owens Corning",
+      "slug": "owens-corning",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Mohawk Industries",
+      "slug": "mohawk-industries",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Steel Dynamics",
+      "slug": "steel-dynamics",
+      "ats": "iCIMS",
+      "career_host": "careers-steeldynamics.icims.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Nucor",
+      "slug": "nucor",
+      "ats": "SuccessFactors",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "U.S. Steel",
+      "slug": "us-steel",
+      "ats": "Kenexa BrassRing",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Cleveland-Cliffs",
+      "slug": "cleveland-cliffs",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Alcoa",
+      "slug": "alcoa",
+      "ats": "Workday",
+      "career_host": "alcoa.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Westinghouse",
+      "slug": "westinghouse",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "ABB",
+      "slug": "abb",
+      "ats": "Workday",
+      "career_host": "abb.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Siemens",
+      "slug": "siemens",
+      "ats": "Avature",
+      "career_host": "jobs.siemens.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Schneider Electric",
+      "slug": "schneider-electric",
+      "ats": "Taleo",
+      "career_host": "schneiderele.taleo.net",
+      "provenance_checked_at": "2026-07-29",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "TE Connectivity",
+      "slug": "te-connectivity",
+      "ats": "SuccessFactors",
+      "career_host": "career8.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Amphenol",
+      "slug": "amphenol",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Corning",
+      "slug": "corning",
+      "ats": "SuccessFactors",
+      "career_host": "career4.successfactors.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Texas Instruments",
+      "slug": "texas-instruments",
+      "ats": "Oracle Cloud HCM",
+      "career_host": "edbz.fa.us2.oraclecloud.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Qualcomm",
+      "slug": "qualcomm",
+      "ats": "Workday",
+      "career_host": "qualcomm.wd12.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Broadcom",
+      "slug": "broadcom",
+      "ats": "Workday",
+      "career_host": "broadcom.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "AMD",
+      "slug": "amd",
+      "ats": "iCIMS",
+      "career_host": "careers-amd.icims.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Micron",
+      "slug": "micron",
+      "ats": "Eightfold",
+      "career_host": "micron.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Applied Materials",
+      "slug": "applied-materials",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "KLA",
+      "slug": "kla",
+      "ats": "Workday",
+      "career_host": "kla.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lam Research",
+      "slug": "lam-research",
+      "ats": "Eightfold",
+      "career_host": "careers.lamresearch.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "ASML",
+      "slug": "asml",
+      "ats": "Workday",
+      "career_host": "asml.wd3.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "TSMC",
+      "slug": "tsmc",
+      "ats": "Avature",
+      "career_host": "careers.tsmc.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Samsung",
+      "slug": "samsung",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "LG Electronics",
+      "slug": "lg-electronics",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sony",
+      "slug": "sony",
+      "ats": "Workday",
+      "career_host": "sonyglobal.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Panasonic",
+      "slug": "panasonic",
+      "ats": "iCIMS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sharp",
+      "slug": "sharp",
+      "ats": "iCIMS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Hitachi",
+      "slug": "hitachi",
+      "ats": "Workday",
+      "career_host": "hitachi.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Fujitsu",
+      "slug": "fujitsu",
+      "ats": "SuccessFactors",
+      "career_host": "career50.sapsf.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Lenovo",
+      "slug": "lenovo",
+      "ats": "Avature",
+      "career_host": "jobs.lenovo.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Dell Technologies",
+      "slug": "dell-technologies",
+      "ats": "Workday",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "HP Inc.",
+      "slug": "hp-inc",
+      "ats": "Workday",
+      "career_host": "hpinc.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-12",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "HPE",
+      "slug": "hpe",
+      "ats": "Workday",
+      "career_host": "hpe.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-06",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "NetApp",
+      "slug": "netapp",
+      "ats": "Eightfold",
+      "career_host": "netapp.eightfold.ai",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Pure Storage",
+      "slug": "pure-storage",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-06",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Western Digital",
+      "slug": "western-digital",
+      "ats": "SmartRecruiters",
+      "career_host": "jobs.smartrecruiters.com",
+      "provenance_checked_at": "2026-08-06",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Seagate",
+      "slug": "seagate",
+      "ats": "SuccessFactors",
+      "career_host": "career41.sapsf.com",
+      "provenance_checked_at": "2026-08-13",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Logitech",
+      "slug": "logitech",
+      "ats": "Workday",
+      "career_host": "logitech.wd5.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-06",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "GoPro",
+      "slug": "gopro",
+      "ats": "Greenhouse",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Garmin",
+      "slug": "garmin",
+      "ats": "iCIMS",
+      "career_host": "careers-garmin.icims.com",
+      "provenance_checked_at": "2026-08-06",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Fitbit",
+      "slug": "fitbit",
+      "ats": "Internal ATS",
+      "career_host": "",
+      "provenance_checked_at": "",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Roku",
+      "slug": "roku",
+      "ats": "Greenhouse",
+      "career_host": "job-boards.greenhouse.io",
+      "provenance_checked_at": "2026-08-06",
+      "connection_status": "not_verified"
+    },
+    {
+      "name": "Sonos",
+      "slug": "sonos",
+      "ats": "Workday",
+      "career_host": "sonos.wd1.myworkdayjobs.com",
+      "provenance_checked_at": "2026-08-06",
+      "connection_status": "not_verified"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+﻿const {chromium}=require('D:/Projects/EnterpriseSQLCopilot/frontend/node_modules/playwright');
+const assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});try{
+const p=await b.newPage({viewport:{width:390,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.goto('http://127.0.0.1:4281');await p.waitForSelector('#refresh-jobs');let starts=0,chats=0;
+p.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/api/chat'))chats++;});
+await p.locator('#refresh-jobs').click();await p.waitForFunction(()=>document.querySelector('#refresh-jobs').disabled===false);
+assert.equal(starts,0);assert.equal(chats,0);
+const login=await p.request.post('http://127.0.0.1:4281/api/login',{headers:{Origin:'http://127.0.0.1:4281'},data:{email:'deck@example.test',password:'Deck Preview QA 123!'}});assert(login.ok());
+await p.reload();await p.waitForSelector('[data-company-deck="oracle"]');
+const before=(await p.request.get('http://127.0.0.1:4281/api/agent').then(r=>r.json())).agent;
+const mode=await p.evaluate(()=>S.mode);let running=true;
+await p.route('**/api/search',async route=>{assert.equal(route.request().method(),'POST');assert.deepEqual(route.request().postDataJSON(),{});starts++;await route.fulfill({json:{run_id:'refresh-ui-only'}});});
+await p.route('**/api/jobs?**',async route=>{const response=await route.fetch(),data=await response.json();data.latest_run={id:'refresh-ui-only',status:running?'running':'complete',summary:{boards_done:running?0:5,boards_total:5}};await route.fulfill({response,json:data});});
+assert(await p.locator('#refresh-jobs').isVisible());await p.locator('#refresh-jobs').click();
+await p.waitForFunction(()=>document.querySelector('#refresh-jobs').disabled&&document.querySelector('#refresh-jobs').getAttribute('aria-busy')==='true');
+await p.locator('#refresh-jobs').evaluate(e=>e.click());assert.equal(starts,1);assert.equal(chats,0);assert.equal(await p.evaluate(()=>S.mode),mode);
+running=false;await p.waitForFunction(()=>!document.querySelector('#refresh-jobs').disabled,{},{timeout:7000});
+const after=(await p.request.get('http://127.0.0.1:4281/api/agent').then(r=>r.json())).agent;assert.deepEqual(after.filters,before.filters);assert.deepEqual(after.messages,before.messages);
+await p.screenshot({path:'.local/qa-decks/refresh-mobile.png',animations:'disabled'});assert.deepEqual(errors,[]);
+console.log('PASS: guest refresh, mobile visibility, confirmed-filter refresh without chat, busy state, duplicate-click guard, unchanged mode and filters.');
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
