@@ -302,7 +302,7 @@ def test_zoho_public_list_filters_nonpublic_and_keeps_date_precision():
     data[0].pop('Date_Opened');assert zoho.job_record('zoho:execo',data[0])['published_at'] is None
     from app import enterprise
     assert enterprise.source_from_url('https://execo.zohorecruit.com/jobs/Careers')=='zoho:execo'
-    assert not enterprise.source_from_url('https://unverified.zohorecruit.com/jobs/Careers')
+    assert enterprise.source_from_url('https://another-employer.zohorecruit.com/jobs/Careers')=='zoho:another-employer:com:Careers'
 
 
 def test_zoho_embedded_job_detail_identity_and_closed_guard(monkeypatch):
@@ -351,3 +351,21 @@ def test_primary_specialist_stack_requires_resume_evidence():
     f=Filters(roles=['GenAI Engineer'],resume_match=True)
     assert assess(job,f,candidate_profile(profile))[1]
     assert assess(job,f,candidate_profile({**profile,'skills':profile['skills']+['ABAP']}))[1] is None
+
+
+def test_new_shared_index_jobs_appear_without_repeating_a_past_scan(client,monkeypatch):
+    account(client);client.post('/api/agent',json={'name':'Dynamic results'},headers=HEADERS)
+    uid=client.get('/api/session').json()['user']['id'];a=db.agent(uid)
+    f=Filters(roles=['GenAI Engineer'],locations=['India'],lookback_days=3,compatible_only=True,resume_match=True,experience_min=1,experience_max=3)
+    db.update_agent(a['id'],a['revision'],stage='ready',profile={'skills':['Python','RAG','LangGraph','FastAPI'],'experience_years':2.2},filters=f.model_dump(mode='json'))
+    rid=db.uid();db.execute("INSERT INTO runs(id,agent_id,status,started,summary) VALUES(?,?,'complete',?,'{}')",(rid,a['id'],time.time()))
+    assert client.get('/api/jobs').json()['total']==0
+    j=index_job('fresh');j['source']='ashby:new-board'
+    monkeypatch.setattr(service,'selected_sources',lambda filters:['ashby:new-board'])
+    service.store_jobs([j],time.time())
+    data=client.get('/api/jobs').json()
+    assert data['total']==1 and data['jobs'][0]['id']==j['id']
+    assert client.patch('/api/jobs/'+j['id'],json={'status':'hidden'},headers=HEADERS).status_code==200
+    assert client.get('/api/jobs').json()['total']==0
+    a=db.agent(uid);f.locations=['United States'];db.update_agent(a['id'],a['revision'],filters=f.model_dump(mode='json'))
+    assert client.get('/api/jobs').json()['total']==0

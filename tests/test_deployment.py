@@ -234,6 +234,9 @@ def test_outbox_recovery_and_protected_maintenance(ready,monkeypatch):
     sent=[]
     async def send(topic,payload,**kw):sent.append(payload.run_id)
     monkeypatch.setattr(vercel.queue,'send',send)
+    from app import inventory
+    async def enqueue_inventory():return 7
+    monkeypatch.setattr(inventory,'enqueue_daily',enqueue_inventory)
     monkeypatch.setenv('CRON_SECRET','test-only-maintenance-key-32-characters')
     with TestClient(app,base_url=ORIGIN) as client:
         assert client.get('/api/internal/maintenance').status_code==401
@@ -303,3 +306,15 @@ def test_v2_schema_without_source_health_is_rejected_and_migrates_preserving_dat
     assert db.query("SELECT id FROM jobs WHERE id='j1'")
     assert db.query("SELECT status FROM matches WHERE agent_id='a1' AND job_id='j1'")[0]['status'] == 'saved'
     assert db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='source_health'")
+
+
+@pytest.mark.parametrize('blob',[b'',b'a',b'ab',b'abc',b'\x00\xffcompressed snapshots\x80'])
+def test_turso_accepts_unpadded_standard_base64(blob):
+    import base64
+    assert decode({'type':'blob','base64':base64.b64encode(blob).decode().rstrip('=')})==blob
+
+
+def test_turso_rejects_malformed_blobs_without_exposing_data():
+    for bad in ['a','private!payload',None]:
+        with pytest.raises(sqlite3.DatabaseError,match='Unexpected Turso blob encoding'):
+            decode({'type':'blob','base64':bad})

@@ -198,3 +198,12 @@ Verified public additions: `zoho:execo` (official Execo careers page links to th
 These feeds may contain roles outside a requested posting window or experience range. A verified feed is not a guarantee of a matching vacancy. In particular, aggregate job-board recency labels are not used as employer publication evidence.
 
 Resume matching now combines explicit title-level years with body requirements. Junior profiles do not receive senior/principal/staff roles with unverified experience requirements, and specialist stacks explicitly named in the title must overlap the resume. Regression coverage includes the supplied conversation, brokerage exclusions, title ranges, cloud-native tenure and ABAP specializations.
+
+
+## December 4 expansion
+
+The tracked registry has **274 enabled feeds across 21 provider types**, up from 224 before this expansion. Fifty additional feeds passed live listing and sample detail checks. This is a feed count, not a count of unique employers or a guarantee of complete/current vacancies. New adapters: Recruitee, Breezy and Workable. Zoho now supports public tenant boards across supported regional domains, optional status fields and structured work-experience requirements. Workable widget records require active-public detail validation; creation dates are not used as publication dates.
+
+Discovery now queries supported ATS domains including Zoho, Recruitee, Breezy and Workable and can verify/persist newly found employers. The background shared inventory follows detail and listing continuations. Public feeds without authoritative totals remain `unknown`; parsed rows do not prove whole-board completeness. Existing source and inventory tooling remains available for deeper audits.
+
+A live targeted refresh checked 114 feeds and indexed 271 recent regional public job descriptions; these are public inventory records, not 271 resume matches. Search results must still pass the user's exact filters. Live database snapshot samples confirmed the unpadded-base64 decoding fix.

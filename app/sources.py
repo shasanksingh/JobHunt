@@ -19,7 +19,7 @@ from . import public_sources
 BOARDS.extend(public_sources.BOARDS)
 from . import large_employers
 from . import additional_sources,broad_jobs,targeted_employers
-from . import icims,eightfold,darwinbox,zoho
+from . import icims,eightfold,darwinbox,zoho,public_ats,workable
 BOARDS=list((k,v[0]) for k,v in zoho.BOARDS.items())+BOARDS
 BOARDS=[('headcount:public','Broad public job index')]+targeted_employers.BOARDS+additional_sources.BOARDS+large_employers.BOARDS+icims.BOARDS+eightfold.BOARDS+darwinbox.BOARDS+BOARDS
 from pathlib import Path
@@ -80,7 +80,12 @@ def clean_url(value):
 
 
 def validate_source(key):
-    if key in zoho.BOARDS:return key.split(':',1)
+    if key.startswith('workable:'):
+        workable.tenant(key);return key.split(':',1)
+    if key.startswith('zoho:'):
+        zoho.parts(key);return key.split(':',1)
+    if key.startswith(('recruitee:','breezy:')):
+        public_ats.parts(key);return key.split(':',1)
     if key in targeted_employers.BASE:return key.split(':',1)
     if key.startswith('rippling:'):
         targeted_employers.validate_rippling(key);return key.split(':',1)
@@ -114,6 +119,10 @@ def normalize(key,raw):
     else:
         locations=[raw.get('location','')]+[r.get('location','') for r in raw.get('secondaryLocations',[])]
         data={'source_id':str(raw.get('id') or raw.get('jobUrl')),'title':raw.get('title',''),'location':', '.join(dict.fromkeys(locations)),'description':raw.get('descriptionPlain') or plain(raw.get('descriptionHtml','')),'published_at':timestamp(raw.get('publishedAt')),'updated_at':None,'apply_url':clean_url(raw.get('applyUrl') or raw.get('jobUrl')),'workplace':{'remote':'remote','hybrid':'hybrid','onsite':'onsite'}.get(str(raw.get('workplaceType','')).lower(),'unspecified'),'salary':raw.get('compensation',{}).get('compensationTierSummary','')[:500]}
+    if provider=='ashby':
+        addresses=[(raw.get('address') or {}).get('postalAddress') or {}]+[(loc.get('address') or {}).get('postalAddress') or loc.get('address') or {} for loc in raw.get('secondaryLocations',[])]
+        countries={str(address.get('addressCountry') or '').strip().upper() for address in addresses if isinstance(address,dict)}-{''}
+        data['country_code']='IN' if countries&{'IN','IND','INDIA'} else next(iter(countries)) if len(countries)==1 else ''
     data.update(source=key,company=company,date_basis='last published' if provider=='ashby' else 'published/created',experience=experience(data['description']),skills=skills_in(data['description']))
     data['id']=hashlib.sha256((key+':'+data['source_id']).encode()).hexdigest()[:32]
     if len(data['description'])>40000:data['description']=data['description'][:40000];data['description_truncated']=True
@@ -132,7 +141,9 @@ async def fetch_json(client,url):
 
 
 async def fetch_board(client,key,filters=None):
+    if key.startswith('workable:'):return await workable.fetch(client,key,filters)
     if key.startswith('zoho:'):return await zoho.fetch(client,key,filters)
+    if key.startswith(('recruitee:','breezy:')):return await public_ats.fetch(client,key,filters)
     provider,slug=validate_source(key)
     if key in targeted_employers.BASE and key.startswith('phenom:'):return await targeted_employers.phenom(client,key,filters)
     if provider=='rippling':return await targeted_employers.rippling(client,key,filters)
@@ -172,7 +183,9 @@ async def fetch_board(client,key,filters=None):
 
 
 async def enrich_date(client,job):
+    if job['source'].startswith('workable:'):return await workable.detail(client,job)
     if job['source'].startswith('zoho:'):return await zoho.detail(client,job)
+    if job['source'].startswith(('recruitee:','breezy:')):return await public_ats.detail(client,job)
     if job.get('needs_details'):
         if job['source'] in targeted_employers.BASE or job['source'].startswith('rippling:'):return await targeted_employers.detail(client,job)
         if job['source']=='bofa:careers':return await additional_sources.bofa_detail(client,job)

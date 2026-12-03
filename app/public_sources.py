@@ -32,7 +32,9 @@ def publication(value):
 
 async def smartrecruiters(client,key,filters):
     from .sources import NAMES
-    slug=key.split(':',1)[1];rows=[];offset=0;notices=[];total=None;pages=0;truncated=False
+    slug=key.split(':',1)[1];rows=[];notices=[];total=None;pages=0;truncated=False;checkpoint=None
+    inventory=bool(getattr(filters,'inventory',False));resume=getattr(filters,'checkpoint',None) if inventory else None
+    offset=max(0,int(resume.get('next_offset',0))) if isinstance(resume,dict) else 0
     params={'limit':100,'q':enterprise.search_term(filters)}
     if india_scope(filters):params['country']='in'
     while True:
@@ -45,9 +47,14 @@ async def smartrecruiters(client,key,filters):
             job=enterprise.generic_job(key,r.get('company',{}).get('name') or NAMES.get(key,slug),r['id'],r.get('name',''),location,'',f'https://jobs.smartrecruiters.com/{slug}/{r["id"]}',r.get('releasedDate'),workplace='remote' if loc.get('remote') else 'hybrid' if loc.get('hybrid') else 'unspecified',needs_details=True,country_code=loc.get('country','').upper(),publisher=r.get('creator',{}).get('name',''),requisition_id=r.get('refNumber',''))
             job['date_basis']='employer release date';rows.append(job)
         offset+=len(batch)
-        if not batch or offset>=data.get('totalFound',offset):break
-        if offset>=500 and not getattr(filters,'inventory',False):truncated=True;notices.append('Public search reached 500 matching postings; narrow keywords for complete coverage.');break
-    return enterprise.Listings(rows,notices,completeness='partial' if truncated or notices else 'complete',authoritative_total=total,pages_completed=pages,truncated=truncated)
+        if not batch:
+            if total is not None and offset<total:truncated=True;notices.append('Employer returned an empty page before its stated total.')
+            break
+        if total is not None and offset>=total:break
+        if inventory and pages>=5:
+            truncated=True;checkpoint={'next_offset':offset};notices.append('Additional public SmartRecruiters pages continue in the background inventory.');break
+        if offset>=500 and not inventory:truncated=True;notices.append('Public search reached 500 matching postings; narrow keywords for complete coverage.');break
+    return enterprise.Listings(rows,notices,completeness='partial' if truncated or notices else 'complete' if total is not None else 'unknown',authoritative_total=total,pages_completed=pages,truncated=truncated,checkpoint=checkpoint)
 
 
 async def smart_detail(client,job):

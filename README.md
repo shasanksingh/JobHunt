@@ -179,3 +179,20 @@ Searches show strict matches from the recent employer index before a full refres
 Agent matching fixes: conversational requests such as "gen ai jobs matching my profile" resolve to GenAI Engineer roles, confirmed experience drives compatibility, and date-only edits preserve role/location/experience context. Agent defaults suggest India only when supported by the resume's location evidence, and users can edit the proposal. Resume matching is an independent filter so an empty role list cannot silently admit unrelated jobs. Existing manual all-role searches remain available.
 
 The public Execo Zoho careers feed and QAD/MicroStrategy SmartRecruiters feeds were verified before being enabled. Zoho's public embedded data has no authoritative pagination total, so completeness stays unknown. Employer dates are retained with their source precision; date-only records are labelled accordingly rather than presented as exact hours ago. Source failures are isolated and interactive search stores matching candidates instead of rewriting entire unrelated employer feeds.
+
+
+## Expanding public employer coverage
+
+Public feeds now support dynamic Zoho tenants/regions, Recruitee, Breezy and Workable in addition to the existing ATS platforms. New employers on those platforms do not require custom Python code. A public job URL is only a discovery candidate until its listing and a sample public job detail pass verification.
+
+```powershell
+.\.venv\Scripts\python.exe -B tools/expand-sources.py --url https://company.zohorecruit.in/jobs/Careers --apply
+.\.venv\Scripts\python.exe -B tools/expand-sources.py --url-file public-career-urls.txt --apply
+.\.venv\Scripts\python.exe -B tools/expand-sources.py --discover --region India --limit 60 --apply
+```
+
+These examples require actual employer URLs; the placeholder company is not a working source. The tool updates `data/source-registry.json` only after successful public listing/detail checks. Failed candidates remain disabled; a failed probe never disables an established feed. The report is kept under ignored `.local/`.
+
+The production maintenance cron fans out to `jobhunt-inventory` queue deliveries. Each delivery indexes public vacancies independently of user filters, continues job details and source checkpoints across messages, and stores reusable verified descriptions in Turso. A separate delivery discovers and verifies more employer boards before connecting them. Search and inventory use separate consumer groups; no resume is included in inventory messages.
+
+Both search modes read newly indexed vacancies as well as earlier personal matches. Date, location, experience, source selections, hidden jobs and resume relevance still apply. Classic Search exposes technical resume matching separately from experience compatibility. No claim of complete internet-wide coverage is made; incomplete, blocked and undated feeds remain distinguishable.

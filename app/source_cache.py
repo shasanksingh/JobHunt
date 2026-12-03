@@ -22,8 +22,9 @@ def categorize_error(error):
 def key_for(source,filters):
     if source.startswith('headcount:'):
         query=json.dumps({k:v for k,v in filters.model_dump(mode='json').items() if k in ['roles','locations','companies','workplace','date_mode','lookback_days','date_from','date_to','include_related']},sort_keys=True)
-    elif source.startswith(('greenhouse:','lever:','ashby:','zoho:')):query=''
+    elif source.startswith(('greenhouse:','lever:','ashby:','zoho:','recruitee:','breezy:','workable:')):query=''
     else:query=json.dumps({'roles':filters.roles,'locations':filters.locations,'include_related':filters.include_related,'inventory':getattr(filters,'inventory',False),'coverage':'public-portals-v3'},sort_keys=True)
+    if getattr(filters,'checkpoint',None):query+=':checkpoint:'+json.dumps(filters.checkpoint,sort_keys=True)
     return hashlib.sha256((source+query).encode()).hexdigest()
 
 
@@ -36,11 +37,15 @@ async def fetch(client,source,filters):
         rows=await asyncio.to_thread(db.query,'SELECT * FROM source_snapshots WHERE cache_key=?',(key,));row=rows[0] if rows else None;now=time.time()
         if row and row['retry_at']>now :raise ValueError(row['error']+' Waiting before retrying this source.')
         if row and row['payload'] and row['expires']>now:
-            obj=json.loads(zlib.decompress(row['payload']))
-            result=enterprise.Listings({j['id']:j for j in obj['jobs']}.values(),obj['notices'],completeness=obj.get('completeness','unknown'),authoritative_total=obj.get('authoritative_total'),pages_completed=obj.get('pages_completed'),truncated=obj.get('truncated',False),checkpoint=obj.get('checkpoint'))
-            result.cached=True;result.as_of=row['fetched'];return result
+            try:
+                obj=json.loads(zlib.decompress(row['payload']))
+                result=enterprise.Listings({j['id']:j for j in obj['jobs']}.values(),obj['notices'],completeness=obj.get('completeness','unknown'),authoritative_total=obj.get('authoritative_total'),pages_completed=obj.get('pages_completed'),truncated=obj.get('truncated',False),checkpoint=obj.get('checkpoint'))
+                result.cached=True;result.as_of=row['fetched'];return result
+            except (zlib.error,ValueError,KeyError,TypeError):
+                # Corrupt public cache data must trigger a fresh fetch, not hide the feed.
+                await asyncio.to_thread(db.execute,'UPDATE source_snapshots SET payload=NULL,expires=0 WHERE cache_key=?',(key,))
         try:
-            result=await asyncio.wait_for(sources.fetch_board(client,source,filters),timeout=30)
+            result=await asyncio.wait_for(sources.fetch_board(client,source,filters),timeout=75 if getattr(filters,'inventory',False) else 30)
         except asyncio.CancelledError:raise
         except (httpx.HTTPError,ValueError,TimeoutError) as error:
             cat,code=categorize_error(error)

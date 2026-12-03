@@ -4,6 +4,7 @@ No local replica, filesystem writes, native extensions, SQL interpolation, or
 automatic write retries. An ambiguous network failure must not repeat a write.
 """
 import base64
+import binascii
 import math
 import hashlib
 import threading
@@ -35,7 +36,13 @@ def decode(value):
     if kind == 'float':
         return float(value['value'])
     if kind == 'blob':
-        return base64.b64decode(value['base64'])
+        encoded=value.get('base64')
+        if not isinstance(encoded,str):raise sqlite3.DatabaseError('Unexpected Turso blob encoding.')
+        try:
+            # libSQL responses may omit RFC 4648 padding; Python 3.12 requires it.
+            return base64.b64decode(encoded+'='*(-len(encoded)%4),validate=True)
+        except (binascii.Error,ValueError):
+            raise sqlite3.DatabaseError('Unexpected Turso blob encoding.') from None
     if kind == 'text':
         return value['value']
     raise sqlite3.DatabaseError('Unexpected Turso value type.')

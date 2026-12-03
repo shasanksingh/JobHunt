@@ -35,7 +35,7 @@ async def lifespan(app):
     if tasks:await asyncio.gather(*tasks,return_exceptions=True)
 
 
-APP_VERSION='20261203.2'
+APP_VERSION='20261204.1'
 
 app=FastAPI(title='JobHunt',docs_url=None,redoc_url=None,openapi_url=None,lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=list({urlsplit(ORIGIN).hostname,'127.0.0.1','localhost'}))
@@ -118,7 +118,9 @@ async def maintenance(request:Request):
     count=await search_queue.recover_pending()
     db.execute('DELETE FROM sessions WHERE expires<?',(time.time(),))
     db.execute('DELETE FROM limits WHERE reset<?',(time.time(),))
-    return {'recovered':count}
+    from . import inventory
+    queued=await inventory.enqueue_daily() if runtime.queued() else 0
+    return {'recovered':count,'inventory_queued':queued}
 
 
 @app.post('/api/admin/queue/recover')
@@ -442,9 +444,9 @@ def jobs(status:str='all',sort:str='fit',page:int=1,group:str='all',scope:str='c
     rows=db.query('SELECT j.data,j.first_seen,j.last_seen,m.run_id,m.score,m.reasons,m.status FROM matches m JOIN jobs j ON j.id=m.job_id WHERE m.agent_id=?',(item['id'],))
     from .alignment import candidate_profile
     profile=candidate_profile(item['profile'],item.get('resume_text',''))
-    filters=Filters.model_validate(item['filters'] or {});current=[];earlier=[];tracked=[]
+    filters=Filters.model_validate(item['filters'] or {});current=[];earlier=[];tracked=[];matched_ids=set()
     for row in rows:
-        job=json.loads(row.pop('data'));original=json.loads(row['reasons']);row['reasons']=original
+        job=json.loads(row.pop('data'));matched_ids.add(job['id']);original=json.loads(row['reasons']);row['reasons']=original
         evaluated,why=evaluate_job(job,filters,profile)
         if evaluated:
             row['score'],row['reasons']=evaluated
@@ -454,6 +456,17 @@ def jobs(status:str='all',sort:str='fit',page:int=1,group:str='all',scope:str='c
         result={**job,**row}
         if row['status']!='hidden':(current if evaluated else earlier).append(result)
         if row['status']==status:tracked.append(result)
+    if status=='all' and latest:
+        # Include newly indexed eligible vacancies, even if this agent's last scan
+        # never reached their employer. Reads do not mutate saved/applied states.
+        urls={row['apply_url'] for row in current}
+        for indexed in service.recent_index(filters,service.selected_sources(filters)):
+            job=json.loads(indexed['data'])
+            if job['id'] in matched_ids or job.get('needs_details') or not job.get('description') or job['apply_url'] in urls:continue
+            evaluated,_=evaluate_job(job,filters,profile)
+            if not evaluated:continue
+            score,reasons=evaluated;urls.add(job['apply_url'])
+            current.append({**job,'run_id':latest['id'],'score':score,'reasons':reasons,'status':'new','discovery_state':'current','last_seen':indexed['last_seen'],'first_seen':indexed['last_seen']})
     result=(earlier if scope=='earlier' else current) if status=='all' else tracked
     if company:result=[j for j in result if company_key(j['company'])==company_key(company)]
     counts={'exact':sum(j['reasons'].get('match_group','exact')=='exact' for j in result),'related':sum(j['reasons'].get('match_group')=='related' for j in result)}

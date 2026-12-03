@@ -139,3 +139,12 @@ Deploy the updated source after the migration, then check `/api/health`, registr
 Filtered matches from the recently verified index are published before queue handoff. A live refresh continues across all configured feeds; this does not widen the date, experience, location or resume-relevance requirements. Unknown posting times remain subject to the existing date policy. The UI does not fall back to an unfiltered public catalog for a configured search agent.
 
 Common role/date/experience changes are parsed locally, even with AI parsing selected. More complex prompts can use the model with a bounded timeout and a reviewable local fallback. Confirming 2.2 years suggests 1?3 years while still checking exact compatibility against 2.2 years. Users can explicitly edit the range.
+
+
+## December 4 source coverage and snapshot decoding update
+
+No schema migration or new secret is required; this release uses schema 4. Keep the existing `CRON_SECRET` and Vercel queue configuration. The daily `/api/internal/maintenance` cron now publishes one inventory delivery per connected employer to the `jobhunt-inventory` topic, plus a discovery delivery. The subscriber is declared in `app.queue_worker`, alongside the existing personal search subscriber. Inventory concurrency is two; job-detail work and listing checkpoints continue in bounded subsequent deliveries. Existing personal data and tracked application states are preserved.
+
+After deployment, check health version `20261204.1`. Run the existing maintenance cron from Vercel or call its protected endpoint with the configured bearer secret to start the first wider inventory immediately. The response reports `inventory_queued`; a cron response is a handoff confirmation, not proof that every employer was fetched. Inspect source health and queue failures for actual coverage. Employer access restrictions, outages, source pagination and API quotas can still leave gaps.
+
+This release also fixes unpadded base64 BLOB responses from libSQL. The previous decoder could report `Incorrect padding` when loading employer snapshots, causing many otherwise valid sources to fail. Invalid compressed snapshots are now invalidated and fetched again. Do not clear the jobs database or replace Turso with a stale SQLite export to resolve cache failures.

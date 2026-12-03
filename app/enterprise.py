@@ -97,11 +97,26 @@ def workday_parts(key):
 
 
 def source_from_url(value):
-    from . import zoho
-    for key,(_,base,site,_) in zoho.BOARDS.items():
-        if urlsplit(value).hostname==urlsplit(base).hostname and urlsplit(value).path.startswith('/jobs/'+site):return key
+    from . import zoho,public_ats
     u=urlsplit(value.strip());host=(u.hostname or '').lower();parts=[p for p in u.path.split('/') if p]
     if u.scheme!='https' or u.username or u.password or u.port not in (None,443):return None
+    from . import workable
+    if host=='apply.workable.com' and parts and parts[0] not in ('j','api'):
+        key='workable:'+parts[0]
+        try:workable.tenant(key);return key
+        except ValueError:return None
+    workable_host=re.fullmatch(r'([a-z0-9][a-z0-9-]{0,61})\.workable\.com',host)
+    if workable_host:
+        key='workable:'+workable_host[1]
+        try:workable.tenant(key);return key
+        except ValueError:return None
+    zoho_key=zoho.source_from_url(value)
+    if zoho_key:return zoho_key
+    public_match=re.fullmatch(r'([a-z0-9][a-z0-9-]{0,61})\.(recruitee\.com|breezy\.hr)',host)
+    if public_match:
+        key=('recruitee:' if public_match[2]=='recruitee.com' else 'breezy:')+public_match[1]
+        try:public_ats.parts(key);return key
+        except ValueError:return None
     match=re.fullmatch(r'([a-z0-9-]+)\.(wd\d{1,3})\.myworkdayjobs\.com',host)
     if re.fullmatch(r'[a-z0-9][a-z0-9-]{0,61}\.keka\.com',host) and host.split('.')[0] not in ['www','app','api','help','support','cdn']:return 'keka:'+host.split('.')[0]
     if host=='careers.bankofamerica.com':return 'bofa:careers'
@@ -180,12 +195,14 @@ def jsonld_jobs(html,key,company,base):
             title=item.get('title','');desc=plain(item.get('description',''))
             if not title:continue
             from .public_sources import publication
-            found.append(generic_job(key,company,str(explicit_id or url),title,', '.join(text),desc,url,publication(item.get('datePosted')),workplace='remote' if item.get('jobLocationType')=='TELECOMMUTE' else 'unspecified',valid_through=publication(item.get('validThrough')),_explicit_url=explicit_url,_explicit_id=explicit_id,_closed=closed))
+            found.append(generic_job(key,company,str(explicit_id or url),title,', '.join(text),desc,url,publication(item.get('datePosted')),workplace='remote' if item.get('jobLocationType')=='TELECOMMUTE' else 'unspecified',valid_through=publication(item.get('validThrough')),date_precision='day' if re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(item.get('datePosted',''))) else 'timestamp' if publication(item.get('datePosted')) else None,_explicit_url=explicit_url,_explicit_id=explicit_id,_closed=closed))
     return found
 
 
 async def workday(client,key,filters=None):
-    tenant,cluster,site,base=workday_parts(key);jobs=[];notices=[];offset=0;total=None;pages=0;truncated=False;seen=set()
+    tenant,cluster,site,base=workday_parts(key);jobs=[];notices=[];total=None;pages=0;truncated=False;seen=set();checkpoint=None
+    inventory=bool(getattr(filters,'inventory',False));resume=getattr(filters,'checkpoint',None) if inventory else None
+    offset=max(0,int(resume.get('next_offset',0))) if isinstance(resume,dict) else 0
     from .sources import NAMES
     company=NAMES.get(key,tenant)
     while True:
@@ -202,10 +219,15 @@ async def workday(client,key,filters=None):
             truncated=True;notices.append(f'{company}: employer pagination repeated; coverage is incomplete.');break
         seen.update(page_ids)
         offset+=len(rows)
-        if not rows or offset>=data.get('total',offset):break
-        if offset>=1000 and not getattr(filters,'inventory',False):
+        if not rows:
+            if total is not None and offset<total:truncated=True;notices.append('Employer returned an empty page before its stated total.')
+            break
+        if total is not None and offset>=total:break
+        if inventory and pages>=10:
+            truncated=True;checkpoint={'next_offset':offset};notices.append('Additional public Workday pages continue in the background inventory.');break
+        if offset>=1000 and not inventory:
             truncated=True;notices.append(f'{company}: first {offset} matching listings loaded; narrow your keywords for complete coverage.');break
-    return Listings(jobs,notices,completeness='partial' if truncated or notices else 'complete',authoritative_total=total,pages_completed=pages,truncated=truncated)
+    return Listings(jobs,notices,completeness='partial' if truncated or notices else 'complete' if total is not None else 'unknown',authoritative_total=total,pages_completed=pages,truncated=truncated,checkpoint=checkpoint)
 
 
 async def workday_detail(client,job):

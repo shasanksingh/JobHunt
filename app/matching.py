@@ -62,6 +62,7 @@ def filter_job(job,filters,profile,now=None,skip_date=False):
     now=now or datetime.now(timezone.utc);title=job['title'].lower();reasons=[]
     closes=parse_time(job.get('valid_through'))
     if closes and closes<now:return False,['Employer application deadline has passed.']
+    if filters.source_scope=='selected' and job.get('source') not in filters.sources:return False,['Employer source is outside your selected boards.']
     if filters.companies and not any(company_key(company) in company_key(job['company']) for company in filters.companies):return False,['Company does not match your selection.']
     if any(company_key(company) in company_key(job['company']) for company in filters.excluded_companies):return False,['Company excluded.']
     if filters.workplace!='any' and job['workplace']!=filters.workplace:return False,['Workplace does not match.']

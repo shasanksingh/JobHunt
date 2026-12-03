@@ -2,10 +2,35 @@
 import json
 import re
 from html.parser import HTMLParser
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from . import enterprise,portal_support
 
 BOARDS={'zoho:execo':('Execo','https://execo.zohorecruit.com','Careers','https://www.execo.com/careers')}
+
+
+def parts(key):
+    if key in BOARDS:return BOARDS[key]
+    match=re.fullmatch(r'zoho:([a-zA-Z0-9][a-zA-Z0-9-]{0,61}):(com|in|eu|com\.au|com\.cn|jp|ca|sa):([A-Za-z0-9_-]{1,80})',key)
+    if not match or match[1].lower() in {'www','api','app','help','support','accounts','admin'}:
+        raise ValueError('Use a supported public Zoho careers URL.')
+    tenant,region,site=match.groups()
+    return tenant.replace('-',' ').title(),f'https://{tenant}.zohorecruit.{region}',site,''
+
+
+def source_from_url(value):
+    u=urlsplit(value);host=(u.hostname or '').lower()
+    if u.scheme!='https' or u.username or u.password or u.port not in (None,443):return None
+    for key,(_,base,site,_) in BOARDS.items():
+        if host==urlsplit(base).hostname and (u.path=='/jobs' or u.path.startswith('/jobs/'+site)):return key
+    match=re.fullmatch(r'([a-z0-9][a-z0-9-]{0,61})\.zohorecruit\.(com|in|eu|com\.au|com\.cn|jp|ca|sa)',host)
+    path=[p for p in u.path.split('/') if p]
+    if not match or not path or path[0]!='jobs':return None
+    # /jobs itself is a real board entry point on some tenants.
+    site=path[1] if len(path)>1 else '_root'
+    key=f'zoho:{match[1]}:{match[2]}:{site}'
+    try:parts(key)
+    except ValueError:return None
+    return key
 
 
 class Inputs(HTMLParser):
@@ -36,42 +61,47 @@ def payload(html):
 
 def job_record(key,row):
     from .sources import plain
-    company,base,site,_=BOARDS[key]
+    company,base,site,_=parts(key)
     identity=str(row.get('id',''));title=row.get('Posting_Title') or row.get('Job_Opening_Name')
     if not re.fullmatch(r'\d{8,30}',identity) or not title:return None
     if row.get('Publish') is not True or row.get('Is_Locked') is True:return None
-    if str(row.get('Opportunity_Type','')).casefold() not in ('active job opening','active','open'):return None
+    if row.get('Opportunity_Type') and str(row['Opportunity_Type']).casefold() not in ('active job opening','active','open'):return None
+    if str(row.get('Job_Opening_Status','')).casefold() in ('filled','closed','cancelled','on hold','inactive'):return None
     body=plain(row.get('Job_Description') or '')
+    has_body=bool(body.strip())
+    if row.get('Work_Experience'):body+='\nEmployer work experience requirement: '+str(row['Work_Experience'])
     location=', '.join(str(row[k]) for k in ('City','State','Country') if row.get(k) and row[k]!='N/A')
     slug=re.sub(r'[^\w]+','-',title).strip('-')
-    url=base+'/jobs/'+quote(site)+'/'+identity+'/'+quote(slug)+'?source=CareerSite'
+    url=base+'/jobs/'+('' if site=='_root' else quote(site)+'/')+identity+'/'+quote(slug)+'?source=CareerSite'
     setup=str(row.get('Work_Setup') or '').lower()
-    workplace='remote' if row.get('Remote_Job') else 'hybrid' if 'hybrid' in setup else 'onsite' if 'office' in setup or 'site' in setup else 'unspecified'
+    workplace='remote' if row.get('Remote_Job') is True else 'hybrid' if 'hybrid' in setup else 'onsite' if 'office' in setup or 'site' in setup else 'unspecified'
     job=enterprise.generic_job(key,company,identity,title,location,body,url,row.get('Date_Opened'),workplace=workplace,
-        country_code='IN' if row.get('Country')=='India' else '',needs_details=not bool(body),date_precision='day')
+        country_code='IN' if row.get('Country')=='India' else '',needs_details=not has_body,date_precision='day')
     job['date_basis']='Employer careers page Posted on (Date Opened), day precision; exact publication time unavailable.'
     return job
 
 
 async def fetch(client,key,filters):
-    if key not in BOARDS:raise ValueError('Zoho employer must be verified before connecting.')
-    _,base,site,_=BOARDS[key]
-    html=await portal_support.page(client,base+'/jobs/'+quote(site),base)
+    _,base,site,_=parts(key)
+    html=await portal_support.page(client,base+'/jobs'+('' if site=='_root' else '/'+quote(site)),base)
     rows,meta=payload(html);jobs=[]
     for row in rows:
         job=job_record(key,row)
-        if job:jobs.append(job)
+        if job:
+            company=(meta.get('org_info') or {}).get('company_name')
+            if company:job['company']=str(company)[:180]
+            jobs.append(job)
     # Public SSR data has no authoritative pagination total; do not claim complete coverage.
     return enterprise.Listings(jobs,completeness='unknown',pages_completed=1)
 
 
 async def detail(client,job):
-    if job['source'] not in BOARDS:raise ValueError('Zoho employer must be verified before connecting.')
-    base=BOARDS[job['source']][1]
+    base=parts(job['source'])[1]
     html=await portal_support.page(client,job['apply_url'],base)
-    rows,_=payload(html)
+    rows,meta=payload(html)
     found=next((row for row in rows if str(row.get('id'))==str(job['source_id'])),None)
     result=job_record(job['source'],found) if found else None
     if not result or result.get('needs_details'):raise ValueError('Matching active Zoho job details were absent.')
+    result['company']=(meta.get('org_info') or {}).get('company_name') or job['company']
     job.update(result)
     return job

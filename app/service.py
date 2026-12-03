@@ -77,7 +77,16 @@ def recent_index(filters,keys):
     cutoff=(datetime.now(timezone.utc)-timedelta(days=filters.lookback_days+2)).isoformat()
     if filters.date_mode=='range' and filters.date_from:
         cutoff=(datetime.combine(filters.date_from,datetime.min.time(),tzinfo=timezone.utc)-timedelta(days=2)).isoformat()
-    return db.query("SELECT data,last_seen FROM jobs WHERE source IN ("+','.join('?' for _ in keys)+") AND last_seen>? AND (julianday(json_extract(data,'$.published_at')) IS NULL OR julianday(json_extract(data,'$.published_at'))>=julianday(?))",(*keys,time.time()-86400,cutoff))
+    date_clause="julianday(json_extract(data,'$.published_at'))>=julianday(?)"
+    if filters.include_unknown_date:date_clause="(julianday(json_extract(data,'$.published_at')) IS NULL OR "+date_clause+")"
+    sql="SELECT data,last_seen FROM jobs WHERE source IN ("+','.join('?' for _ in keys)+") AND last_seen>? AND "+date_clause
+    args=[*keys,time.time()-86400,cutoff]
+    if filters.locations and all(place.lower()=='india' for place in filters.locations):
+        from .matching import LOCATION_ALIASES
+        places=LOCATION_ALIASES['india']
+        sql+=" AND (upper(json_extract(data,'$.country_code')) IN ('IN','IND') OR "+' OR '.join("lower(json_extract(data,'$.location')) LIKE ?" for _ in places)+")"
+        args.extend('%'+place+'%' for place in places)
+    return db.query(sql,tuple(args))
 
 
 def write_matches(agent_id,run_id,rows,lease_owner=None):
@@ -256,7 +265,7 @@ async def search(agent,run_id,lease_owner=None):
                     except asyncio.CancelledError:raise
                     except (TimeoutError,httpx.HTTPError):summary['errors'].append({'source':'discovery','message':'Discovery timed out; employer scans continued independently.'})
                 summary['stage']='fetching';await progress(f'Checking {len(keys)} employer feeds concurrently. Cached boards are reused for 10 minutes.')
-                fast_providers={'greenhouse','ashby','lever','keka','amazon','headcount','zoho'}
+                fast_providers={'greenhouse','ashby','lever','keka','amazon','headcount','zoho','recruitee'}
                 fast_queue=asyncio.Queue();slow_queue=asyncio.Queue()
                 for k in cached_keys+live_keys:
                     (fast_queue if (k.split(':',1)[0] in fast_providers or k=='career:infosys') else slow_queue).put_nowait(k)
