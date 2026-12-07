@@ -266,3 +266,12 @@ def test_zoho_root_uses_published_canonical_site_for_full_details():
             await zoho.detail(c,jobs[0])
             assert jobs[0]['source']=='zoho:company:in:_root'
     asyncio.run(run())
+
+
+def test_related_ml_does_not_claim_hardware_specialist_experience():
+    from app.matching import evaluate_job
+    j=enterprise.generic_job('smartrecruiters:test','Test','arm','Engineer - ML Libraries/ARM','India','Develop and train machine learning models with PyTorch and Python. Build model evaluation pipelines. Required experience: 1-3 years.','https://jobs.smartrecruiters.com/test/arm',datetime.now(timezone.utc).isoformat())
+    profile={'skills':['Python','PyTorch','Machine Learning','RAG'],'experience_years':2.2}
+    f=Filters(roles=['GenAI Engineer'],compatible_only=True,resume_match=True,experience_min=1,experience_max=3)
+    result,reasons=evaluate_job(j,f,profile)
+    assert result is None and 'ARM' in reasons[0]
