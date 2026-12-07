@@ -11,7 +11,7 @@ CORE={
 GENAI={'retrieval','LLM applications','agents and chatbots'}
 ACTION=r'\b(?:build(?:ing|s)?|built|develop(?:ed|ing|s)?|design(?:ed|ing|s)?|implement(?:s|ed|ing)?|integrat(?:e[sd]?|ing)|deploy(?:s|ed|ing)?|evaluat(?:e[sd]?|ing)|optimi[sz](?:e[sd]?|ing)|orchestrat(?:e[sd]?|ing)|fine.tun(?:e[sd]?|ing)|pretrain(?:s|ed|ing)?|train(?:s|ing|ed)?|maintain(?:s|ed|ing)?)\b'
 DEVELOPMENT_ACTION=ACTION.replace('|maintain(?:s|ed|ing)?','')
-ROLE_HEADERS=r'responsibilities|what you(?:.ll| will) (?:do|build)|your (?:role|impact|responsibilities)|the opportunity|about (?:the|this) role|job description|qualifications|requirements|what (?:you bring|we.re looking for)'
+ROLE_HEADERS=r'position (?:overview|summary)|role (?:overview|summary)|what you will be doing|what you.ll be doing|(?:key |main |essential |primary )?(?:responsibilities|duties|functions)|roles? (?:&|and) responsibilities|(?:minimum |basic |required )?qualifications|job requirements|skills (?:and|&) experience|your day.to.day|what you will bring|what you.ll bring|what you(?:.ll| will) (?:do|build)|your (?:role|impact|responsibilities)|the opportunity|about (?:the|this) role|job description|qualifications|requirements|what (?:you bring|we.re looking for)'
 COMPANY_HEADERS=r'about (?:us|the company|our company)|company overview|who we are|about [a-z][a-z .&-]{1,45}|equal (?:employment|opportunity)|benefits|what we offer'
 CODING_ASSISTANTS=r'github copilot|cursor|joule|ai coding|ai.assisted coding|coding assistants?'
 FUNCTION_MISMATCH=r'security engineer|information security|quality assurance|\bqa engineer|embedded|core infrastructure|platform software engineer|data analytics|stress testing|product manager|marketing manager|sales manager|account manager|recruit|business development'
@@ -43,7 +43,7 @@ def relevant_sentences(body):
             sentences.append(sentence)
     return sentences
 
-def assess(job,filters,profile):
+def assess(job,filters,profile,*,related=False):
     targets=' '.join(filters.roles).lower()
     if not filters.resume_match and not re.search(r'gen[ -]?ai|generative|\bai\b|llm',targets):return None,None
     profile=profile if '_alignment_categories' in profile else candidate_profile(profile)
@@ -65,7 +65,7 @@ def assess(job,filters,profile):
         if not found:continue
         if re.search(CODING_ASSISTANTS,sentence,re.I) and not re.search(r'\brag\b|chatbot|agentic|vector|azure openai|integrat.{0,50}(?:llm|openai)|deploy.{0,50}(?:llm|model)',sentence,re.I):continue
         duties.append({'quote':sentence[:500],'categories':sorted(found)});job_categories.update(found)
-    focus=GENAI if genai_resume or not has_resume else categories
+    focus=(categories & {'model training'}) if related else GENAI if genai_resume or not has_resume else categories
     focused=[d for d in duties if set(d['categories'])&focus]
     if not focused:return None,'No concrete role responsibilities match your documented AI/GenAI work; incidental AI mentions are excluded.'
     if genai_resume and not any(re.search(DEVELOPMENT_ACTION,d['quote'],re.I) for d in focused):
@@ -78,7 +78,7 @@ def assess(job,filters,profile):
     shared=(categories&job_categories)&focus
     # A matched task category counts once even when several aliases repeat it.
     supporting=[sentence for sentence in sentences if re.search(ACTION,sentence,re.I) and re.search(r'python|fastapi|\bapis?\b|backend|document.process|\bocr\b|model evaluation',sentence,re.I)]
-    strong_specific=(not genai_resume and 'model training' in categories and bool(focused)) or any(re.search(r'\brag\b|retrieval.augmented|chatbot|\bmcp\b|langgraph|vector (?:database|search|store)',d['quote'],re.I) for d in focused)
+    strong_specific=((related or not genai_resume) and 'model training' in categories and bool(focused)) or any(re.search(r'\brag\b|retrieval.augmented|chatbot|\bmcp\b|langgraph|vector (?:database|search|store)',d['quote'],re.I) for d in focused)
     if has_resume:
         if not shared:return None,'Role responsibilities do not overlap your documented resume capabilities.'
         if not matches:return None,'No substantive technical overlap with your resume in the role requirements.'

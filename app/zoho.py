@@ -59,9 +59,20 @@ def payload(html):
     return data,{}
 
 
-def job_record(key,row):
+def canonical_site(html):
+    # Public SSR root pages can contain only summaries; their published configuration names the detail site.
+    for match in re.finditer(r"\bclientSessionData\s*=\s*",html):
+        try:data=json.JSONDecoder().raw_decode(html[match.end():])[0]
+        except ValueError:continue
+        site=data.get('page_name') if isinstance(data,dict) else None
+        if isinstance(site,str) and re.fullmatch(r'[A-Za-z0-9_-]{1,80}',site):return site
+    return None
+
+
+def job_record(key,row,*,site_override=None):
     from .sources import plain
     company,base,site,_=parts(key)
+    if site_override:site=site_override
     identity=str(row.get('id',''));title=row.get('Posting_Title') or row.get('Job_Opening_Name')
     if not re.fullmatch(r'\d{8,30}',identity) or not title:return None
     if row.get('Publish') is not True or row.get('Is_Locked') is True:return None
@@ -77,6 +88,7 @@ def job_record(key,row):
     workplace='remote' if row.get('Remote_Job') is True else 'hybrid' if 'hybrid' in setup else 'onsite' if 'office' in setup or 'site' in setup else 'unspecified'
     job=enterprise.generic_job(key,company,identity,title,location,body,url,row.get('Date_Opened'),workplace=workplace,
         country_code='IN' if row.get('Country')=='India' else '',needs_details=not has_body,date_precision='day')
+    if site_override:job['portal_site']=site_override
     job['date_basis']='Employer careers page Posted on (Date Opened), day precision; exact publication time unavailable.'
     return job
 
@@ -84,9 +96,12 @@ def job_record(key,row):
 async def fetch(client,key,filters):
     _,base,site,_=parts(key)
     html=await portal_support.page(client,base+'/jobs'+('' if site=='_root' else '/'+quote(site)),base)
+    portal_site=canonical_site(html) if site=='_root' else None
+    if portal_site:
+        html=await portal_support.page(client,base+'/jobs/'+quote(portal_site),base)
     rows,meta=payload(html);jobs=[]
     for row in rows:
-        job=job_record(key,row)
+        job=job_record(key,row,site_override=portal_site)
         if job:
             company=(meta.get('org_info') or {}).get('company_name')
             if company:job['company']=str(company)[:180]
@@ -100,7 +115,7 @@ async def detail(client,job):
     html=await portal_support.page(client,job['apply_url'],base)
     rows,meta=payload(html)
     found=next((row for row in rows if str(row.get('id'))==str(job['source_id'])),None)
-    result=job_record(job['source'],found) if found else None
+    result=job_record(job['source'],found,site_override=job.get('portal_site')) if found else None
     if not result or result.get('needs_details'):raise ValueError('Matching active Zoho job details were absent.')
     result['company']=(meta.get('org_info') or {}).get('company_name') or job['company']
     job.update(result)

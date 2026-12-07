@@ -82,7 +82,10 @@ def filter_job(job,filters,profile,now=None,skip_date=False):
         reasons.append(f"Stated minimum experience: {exp['min']:g} years.")
         if filters.compatible_only and profile.get('experience_years') is not None:
             candidate=profile['experience_years']
-            if candidate<exp['min'] or exp['max'] is not None and candidate>exp['max']:return False,['Your confirmed experience is outside the stated job range.']
+            if candidate<exp['min']:return False,['Your confirmed experience is below the stated job minimum.']
+            if exp['max'] is not None and candidate>exp['max']:
+                if re.search(r'(?:maximum|at most|no more than|not (?:more than|exceed)|up to)\s*'+re.escape(f"{exp['max']:g}")+r'\s*(?:years?|yrs?)',exp.get('evidence',''),re.I):return False,['Your confirmed experience exceeds an explicit employer maximum.']
+                reasons.append('Your experience exceeds the advertised target range; review level and compensation.')
     for skill in filters.required_skills:
         if not has_term(job['description'],skill):return False,[f'Required search skill missing: {skill}.']
     if skip_date:return True,reasons
@@ -153,7 +156,7 @@ def evaluate_job(job,filters,profile,skip_date=False):
     if filters.compatible_only and profile.get('experience_years',100)<4 and senior_scope and (job['experience']['min'] is None or job['experience']['kind']=='preferred'):
         return None,['Senior leadership or specialist role has no compatible junior experience range; review separately.']
     from .alignment import assess
-    alignment,alignment_error=assess(job,filters,profile)
+    alignment,alignment_error=assess(job,filters,profile,related=bool(related))
     if alignment_error:return None,[alignment_error]
     score,explanation=rank_job(job,filters,profile,why)
     if alignment:

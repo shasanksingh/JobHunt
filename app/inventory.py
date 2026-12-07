@@ -64,7 +64,8 @@ async def refresh(request):
     async with httpx.AsyncClient(timeout=20,follow_redirects=False,headers={'User-Agent':'JobHunt public vacancy inventory/1.0'}) as client:
         try:listing=await source_cache.fetch(client,key,filters)
         except (httpx.HTTPError,ValueError,KeyError,TypeError,TimeoutError):return {'source':key,'status':'unavailable'}
-        jobs=sorted(listing,key=lambda j:j['id'])
+        # Refresh newest vacancies first; ID order can bury today's jobs behind years of old postings.
+        jobs=sorted(listing,key=lambda j:(j.get('published_at') or '',j['id']),reverse=True)
         generation=hashlib.sha256(json.dumps([(j['id'],j.get('updated_at'),j.get('published_at')) for j in jobs],sort_keys=True).encode()).hexdigest()[:24]
         offset=request.offset if request.generation==generation else 0
         as_of=getattr(listing,'as_of',time.time())

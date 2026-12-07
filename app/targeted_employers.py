@@ -7,6 +7,11 @@ from . import enterprise
 BOARDS=[('phenom:idfcfirst','IDFC FIRST Bank'),('rippling:birdeye-inc','Birdeye'),('rippling:rippling','Rippling'),('rippling:opendoor','Opendoor'),('career:hsbc','HSBC'),('smartrecruiters:SAPITBusinessSysteme','SAP IT Business Systeme'),('smartrecruiters:WEQTechnologies','WEQ Technologies')]
 BASE={'phenom:idfcfirst':'https://careers.idfcfirst.bank.in','rippling:birdeye-inc':'https://ats.rippling.com','rippling:rippling':'https://ats.rippling.com','rippling:opendoor':'https://ats.rippling.com','career:hsbc':'https://portal.careers.hsbc.com'}
 
+BASE['phenom:healthineers']='https://careers.siemens-healthineers.com'
+BOARDS.append(('phenom:healthineers','Siemens Healthineers'))
+PHENOM_PATHS={'phenom:idfcfirst':'/in/en','phenom:healthineers':'/global/en'}
+
+
 def validate_rippling(key):
     if not re.fullmatch(r'rippling:[a-z0-9][a-z0-9-]{0,79}',key) or key.split(':')[1] in ('www','app','api','support','login'):raise ValueError('Unsupported Rippling employer board.')
     return key.split(':',1)[1]
@@ -22,10 +27,10 @@ def phenom_job(raw,key='phenom:idfcfirst'):
     if not re.fullmatch(r'[A-Za-z0-9-]+',identity):raise ValueError('Invalid employer identifier.')
     company=dict(BOARDS).get(key,key.split(':')[1].replace('-',' ').title())
     base=BASE.get(key,'')
-    path_prefix='/in/en' if 'india' in base.lower() or key=='phenom:idfcfirst' else ''
+    path_prefix=PHENOM_PATHS[key]
     path=path_prefix+'/job/'+quote(identity)+'/'+quote(re.sub(r'[^A-Za-z0-9]+','-',title).strip('-'))
     body=plain(raw.get('description') or '')
-    return enterprise.generic_job(key,company,identity,title,raw.get('location',''),body,base+path,raw.get('postedDate'),needs_details=not bool(body),country_code='IN' if key=='phenom:idfcfirst' else '',date_precision='day' if 'T00:00:00' in str(raw.get('postedDate')) else 'timestamp')
+    return enterprise.generic_job(key,company,identity,title,raw.get('location',''),body,base+path,raw.get('postedDate'),needs_details=not bool(body),country_code='IN' if str(raw.get('country','')).casefold()=='india' or key=='phenom:idfcfirst' else '',date_precision='day' if 'T00:00:00' in str(raw.get('postedDate')) else 'timestamp')
 
 async def phenom(client,key,filters):
     jobs={};notices=[];pages_completed=0;truncated=False;total_hits=None
@@ -34,7 +39,7 @@ async def phenom(client,key,filters):
     for term in enterprise.search_terms(filters):
         seen_in_term=set()
         for offset in range(0,100,10):
-            response=await client.get(base+'/in/en/search-results',params={'keywords':term,'from':offset});response.raise_for_status()
+            response=await client.get(base+PHENOM_PATHS[key]+'/search-results',params={'keywords':term,'from':offset});response.raise_for_status()
             pages_completed+=1
             data=phenom_data(response.text).get('eagerLoadRefineSearch',{});raw=data.get('data',{}).get('jobs',[])
             total_hits=data.get('totalHits') if isinstance(data.get('totalHits'),int) else total_hits

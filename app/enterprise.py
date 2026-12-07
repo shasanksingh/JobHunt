@@ -134,6 +134,13 @@ def source_from_url(value):
         try:icims.validate_key(key);return key
         except ValueError:pass
     if re.fullmatch(r'[a-z0-9][a-z0-9-]{0,61}\.darwinbox\.in',host):return 'darwinbox:'+host.split('.')[0]
+    from . import public_sources,targeted_employers,avature
+    for key,(_,base,_) in avature.PORTALS.items():
+        if host==urlsplit(base).hostname:return key
+    for key,(_,base,_) in public_sources.CAREERS.items():
+        if host==urlsplit(base).hostname:return key
+    for key,base in targeted_employers.BASE.items():
+        if key.startswith('phenom:') and host==urlsplit(base).hostname:return key
     for key,value in __import__('app.large_employers',fromlist=['ORACLE']).ORACLE.items():
         if host in [urlsplit(value[1]).hostname,urlsplit(value[3]).hostname]:return key
     if host in ['www.amazon.jobs','amazon.jobs']:return 'amazon:jobs'

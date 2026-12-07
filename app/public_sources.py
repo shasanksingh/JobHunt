@@ -10,6 +10,8 @@ from . import enterprise
 
 BOARDS=[('smartrecruiters:Endava','Endava'),('smartrecruiters:Version1','Version 1'),('smartrecruiters:Devoteam','Devoteam'),('smartrecruiters:Eurofins','Eurofins'),('smartrecruiters:Sutherland','Sutherland'),('smartrecruiters:NielsenIQ','NielsenIQ'),('smartrecruiters:Synechron','Synechron'),('smartrecruiters:Nagarro1','Nagarro'),('smartrecruiters:BoschGroup','Bosch Group'),('smartrecruiters:Freshworks','Freshworks'),('smartrecruiters:Experian','Experian'),('smartrecruiters:SopraSteria1','Sopra Steria'),('smartrecruiters:SUSE','SUSE'),('smartrecruiters:Publicis','Publicis Groupe'),('smartrecruiters:Hitachi','Hitachi'),('smartrecruiters:DXC','DXC Technology'),('smartrecruiters:Mimecast','Mimecast'),('smartrecruiters:ThoughtWorks1','Thoughtworks'),('smartrecruiters:Zalando','Zalando'),('smartrecruiters:Booking','Booking.com'),('smartrecruiters:Criteo','Criteo'),('smartrecruiters:EPAM','EPAM Systems'),('smartrecruiters:Expeditors','Expeditors'),('smartrecruiters:accor','Accor'),('successfactors:ey','EY'),('successfactors:capgemini','Capgemini'),('talentbrew:barclays','Barclays'),('greenhouse:gleanwork','Glean'),('lever:zeta','Zeta')]
 CAREERS={'successfactors:ey':('EY','https://careers.ey.com','/ey/search/'),'successfactors:capgemini':('Capgemini','https://careers.capgemini.com','/search/'),'successfactors:tcs':('TCS','https://ibegin.tcs.com','/search/'),'successfactors:wipro':('Wipro','https://careers.wipro.com','/search/'),'successfactors:lnt':('L&T','https://careers.larsentoubro.com','/search/'),'successfactors:mindtree':('Mindtree','https://careers.mindtree.com','/search/'),'talentbrew:barclays':('Barclays','https://search.jobs.barclays','/search-jobs/')}
+CAREERS['talentbrew:empower']=('Empower','https://jobs.empower.com','/search-jobs')
+TALENTBREW_SEARCH={'talentbrew:barclays':'/search-jobs/{term}/22545/1','talentbrew:empower':'/search-jobs/{term}/42743/1'}
 
 
 def india_scope(filters):
@@ -132,7 +134,7 @@ async def career_search(client,key,filters):
     # Bounded pagination is explicit; detail pages provide authoritative dates, not index dates.
     async def page(number,next_url=None):
         if key.startswith('talentbrew:'):
-            url=urljoin(base,unescape(next_url)) if next_url else f'{base}/search-jobs/{quote(term or "engineer",safe="")}/22545/1';params={}
+            url=urljoin(base,unescape(next_url)) if next_url else base+TALENTBREW_SEARCH[key].format(term=quote(term or 'engineer',safe=''));params={}
             if urlsplit(url).hostname!=urlsplit(base).hostname:raise ValueError('Unexpected pagination host.')
         else:
             url=base+path;params={'q':term,'startrow':number*25}

@@ -195,3 +195,74 @@ def test_smartrecruiters_inventory_continues_after_five_pages():
 def test_ashby_uses_employer_country_evidence_for_remote_eligibility(address,secondary):
     j=sources.normalize('ashby:company',{'title':'AI Engineer','location':'Remote','address':address,'secondaryLocations':secondary,'descriptionPlain':'Build RAG applications in Python.','jobUrl':'https://jobs.ashbyhq.com/company/ai-engineer','publishedAt':'2026-12-03T12:00:00Z'})
     assert j['country_code']=='IN'
+
+
+def test_genai_resume_can_match_related_ml_without_weakening_exact_matches():
+    from app.matching import evaluate_job
+    j=enterprise.generic_job('smartrecruiters:test','Test','ml','Machine Learning Engineer','Pune, India','Develop and deploy machine learning models using Python and PyTorch. Train neural networks and evaluate model performance. Required experience: 1-3 years.','https://jobs.smartrecruiters.com/test/ml',datetime.now(timezone.utc).isoformat())
+    profile={'skills':['Python','PyTorch','Machine Learning','RAG','LangGraph'],'experience_years':2.2}
+    f=Filters(roles=['GenAI Engineer'],locations=['India'],compatible_only=True,resume_match=True,experience_min=1,experience_max=3)
+    result,why=evaluate_job(j,f,profile)
+    assert result,why
+    assert result[1]['match_group']=='related'
+    assert result[1]['alignment']['matched_capabilities']==['model training']
+    assert evaluate_job(j,f.model_copy(update={'include_related':False}),profile)[0] is None
+    assert evaluate_job(j,f,{'skills':['Python','RAG'],'experience_years':2.2})[0] is None
+
+
+def test_responsibility_headings_after_company_section_are_not_discarded():
+    from app.alignment import relevant_sentences
+    body='About us\nOur company builds RAG solutions.\nKey Responsibilities\nBuild RAG pipelines with Python.\nIntegrate LLM APIs and evaluate quality.\nBenefits\nOur tools use AI.'
+    lines=relevant_sentences(body)
+    assert lines==['Build RAG pipelines with Python.','Integrate LLM APIs and evaluate quality.']
+
+
+def test_advertised_target_upper_range_does_not_exclude_slightly_more_experience():
+    from app.matching import filter_job
+    j=enterprise.generic_job('smartrecruiters:test','Test','one','AI Engineer','India','Build RAG pipelines using Python. 1-2 years of professional experience.','https://jobs.smartrecruiters.com/test/one',datetime.now(timezone.utc).isoformat())
+    f=Filters(roles=['AI Engineer'],compatible_only=True,experience_min=1,experience_max=3)
+    okay,reasons=filter_job(j,f,{'experience_years':2.2})
+    assert okay and any('target range' in r for r in reasons)
+    j['experience']={'min':1,'max':2,'kind':'required','evidence':'Maximum 2 years of professional experience.'}
+    assert not filter_job(j,f,{'experience_years':2.2})[0]
+    j['experience']={'min':3,'max':None,'kind':'required','evidence':'3+ years of professional experience.'}
+    assert not filter_job(j,f,{'experience_years':2.2})[0]
+
+
+def test_avature_uses_observed_pagination_and_identity_checked_details():
+    from app import avature
+    listing='<a href="/en_US/externaljobs/JobDetail/123">AI Developer</a>'
+    detail='<main><div>Job details</div><h1>AI Developer</h1><div>Job ID</div><div>123</div><div>Posted since</div><div>07-Dec-2026</div><div>Location(s)</div><div>Pune - India</div><h2>Key Responsibilities</h2><p>Build RAG applications using Python and LangGraph. Integrate LLM APIs and evaluate model quality.</p></main>'
+    def handler(request):return httpx.Response(200,text=detail if '/JobDetail/' in request.url.path else listing)
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+            jobs=await avature.fetch(c,'avature:siemens',Filters(roles=[]))
+            assert len(jobs)==1 and jobs.completeness=='complete'
+            await avature.detail(c,jobs[0])
+            assert jobs[0]['published_at'].startswith('2026-12-07') and jobs[0]['date_precision']=='day'
+            assert jobs[0]['location']=='Pune - India' and not jobs[0]['needs_details']
+            wrong={**jobs[0],'source_id':'999'}
+            with pytest.raises(ValueError,match='identifier mismatch'):await avature.detail(c,wrong)
+    asyncio.run(run())
+    assert enterprise.source_from_url('https://jobs.siemens.com/en_US/externaljobs/SearchJobs')=='avature:siemens'
+    assert enterprise.source_from_url('https://jobs.siemens.com.evil.test/') is None
+
+
+def test_zoho_root_uses_published_canonical_site_for_full_details():
+    summary={'id':'123456789012345','Posting_Title':'AI Engineer','Publish':True,'Country':'India'}
+    full={**summary,'Job_Description':'Build RAG applications with Python and LangGraph.','Date_Opened':'2026-12-07'}
+    root='<script>var clientSessionData = '+json.dumps({'page_name':'Careers'})+';</script>'+"<input id='jobs' value='"+json.dumps([summary])+"'>"
+    canonical="<input id='jobs' value='"+json.dumps([full])+"'>"
+    paths=[]
+    def handler(request):
+        paths.append(request.url.path)
+        return httpx.Response(200,text=root if request.url.path=='/jobs' else canonical)
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+            jobs=await zoho.fetch(c,'zoho:company:in:_root',Filters())
+            assert paths==['/jobs','/jobs/Careers']
+            assert not jobs[0]['needs_details'] and jobs[0]['published_at'].startswith('2026-12-07')
+            assert '/jobs/Careers/123456789012345/' in jobs[0]['apply_url']
+            await zoho.detail(c,jobs[0])
+            assert jobs[0]['source']=='zoho:company:in:_root'
+    asyncio.run(run())

@@ -19,7 +19,7 @@ from . import public_sources
 BOARDS.extend(public_sources.BOARDS)
 from . import large_employers
 from . import additional_sources,broad_jobs,targeted_employers
-from . import icims,eightfold,darwinbox,zoho,public_ats,workable
+from . import icims,eightfold,darwinbox,zoho,public_ats,workable,avature
 BOARDS=list((k,v[0]) for k,v in zoho.BOARDS.items())+BOARDS
 BOARDS=[('headcount:public','Broad public job index')]+targeted_employers.BOARDS+additional_sources.BOARDS+large_employers.BOARDS+icims.BOARDS+eightfold.BOARDS+darwinbox.BOARDS+BOARDS
 from pathlib import Path
@@ -80,6 +80,7 @@ def clean_url(value):
 
 
 def validate_source(key):
+    if key in avature.PORTALS:return key.split(':',1)
     if key.startswith('workable:'):
         workable.tenant(key);return key.split(':',1)
     if key.startswith('zoho:'):
@@ -141,6 +142,7 @@ async def fetch_json(client,url):
 
 
 async def fetch_board(client,key,filters=None):
+    if key in avature.PORTALS:return await avature.fetch(client,key,filters)
     if key.startswith('workable:'):return await workable.fetch(client,key,filters)
     if key.startswith('zoho:'):return await zoho.fetch(client,key,filters)
     if key.startswith(('recruitee:','breezy:')):return await public_ats.fetch(client,key,filters)
@@ -183,6 +185,7 @@ async def fetch_board(client,key,filters=None):
 
 
 async def enrich_date(client,job):
+    if job.get('needs_details') and job['source'] in avature.PORTALS:return await avature.detail(client,job)
     if job['source'].startswith('workable:'):return await workable.detail(client,job)
     if job['source'].startswith('zoho:'):return await zoho.detail(client,job)
     if job['source'].startswith(('recruitee:','breezy:')):return await public_ats.detail(client,job)
