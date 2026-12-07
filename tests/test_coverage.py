@@ -275,3 +275,18 @@ def test_related_ml_does_not_claim_hardware_specialist_experience():
     f=Filters(roles=['GenAI Engineer'],compatible_only=True,resume_match=True,experience_min=1,experience_max=3)
     result,reasons=evaluate_job(j,f,profile)
     assert result is None and 'ARM' in reasons[0]
+
+
+def test_public_index_requests_full_schema_and_prioritizes_technical_roles(monkeypatch):
+    from app import broad_jobs
+    seen=[]
+    async def call(client,name,arguments):
+        seen.append(arguments)
+        return {'data':[]}
+    monkeypatch.delenv('HEADCOUNTLABS_API_KEY',raising=False)
+    monkeypatch.setattr(broad_jobs,'public_call',call)
+    asyncio.run(broad_jobs.search(None,'headcount:public',Filters(roles=['GenAI Engineer'],locations=['India'])))
+    assert seen[0]['view']=='full' and seen[0]['descriptions']=='full'
+    assert 'GenAI' in seen[0]['filters']['title_advanced']
+    assert 'description_advanced' not in seen[0]['filters']
+    assert seen[0]['filters']['country']=='IN'

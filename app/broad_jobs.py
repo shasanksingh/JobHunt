@@ -52,7 +52,9 @@ def query_filters(filters):
  if public_sources.india_scope(filters):query['country']='IN'
  elif filters.locations:query['location']=' '.join(filters.locations[:2])[:200]
  roles=' '.join(filters.roles).lower()
- if re.search(r'gen\s*ai|generative|\bai\b|llm',roles):query['description_advanced']='genai OR "generative AI" OR LLM OR RAG OR langgraph OR "machine learning"'
+ if re.search(r'gen\s*ai|generative|\bai\b|llm',roles):
+  # Public anonymous pages are small: spend them on identifiable AI roles, not company marketing mentions.
+  query['title_advanced']='(AI OR GenAI OR LLM OR agentic OR scientist OR "machine learning" OR NLP) AND NOT (sales OR marketing OR recruiter)'
  elif filters.roles:query['title_advanced']=' OR '.join('"'+r.replace('"',' ')+'"' for r in filters.roles)[:400]
  if filters.companies:query['company']=filters.companies[:10]
  if filters.workplace!='any':query['work_arrangement']='in_person' if filters.workplace=='onsite' else filters.workplace
@@ -92,7 +94,7 @@ def normalize(row,key='headcount:public'):
 
 
 async def search(client,key,filters):
- query=query_filters(filters);jobs={};cursor=None;notices=[];started=time.monotonic();token=os.environ.get('HEADCOUNTLABS_API_KEY','').strip()
+ query=query_filters(filters);jobs={};cursor=None;notices=[];completed_pages=0;started=time.monotonic();token=os.environ.get('HEADCOUNTLABS_API_KEY','').strip()
  for page in range(4):
   remaining=27-(time.monotonic()-started)
   if remaining<1:notices.append('The supplementary index reached its time budget; verified pages are retained.');break
@@ -101,19 +103,20 @@ async def search(client,key,filters):
     body={**query,'limit':100,'description_format':'text'}
     if cursor:body['cursor']=cursor
     r=await client.post(API_URL,headers={'Authorization':'Bearer '+token},json=body);r.raise_for_status();return r.json()
-   args={'filters':query,'limit':10,'descriptions':'full','sort':'updated'}
+   args={'filters':query,'limit':10,'descriptions':'full','view':'full','sort':'updated'}
    if cursor:args['cursor']=cursor
    return await public_call(client,'search_jobs',args)
-  try:data=await asyncio.wait_for(page_request(),timeout=min(8,remaining))
+  try:data=await asyncio.wait_for(page_request(),timeout=min(16 if page==0 else 8,remaining))
   except (httpx.HTTPError,ValueError,TimeoutError):
    if not jobs:raise
    notices.append('An additional index page was unavailable; earlier verified records were retained.');break
+  completed_pages+=1
   for row in data.get('data',[]):
    job=normalize(row,key)
    if job:jobs[job['id']]=job
   cursor=data.get('next_cursor')
   if not cursor:break
- if cursor:notices.append('The broad job index has more results; this interactive search checked four pages. Narrow your filters for deeper coverage.')
+ if cursor:notices.append(f'The broad job index has more results; {completed_pages} public pages were verified in this pass.')
  if not token:notices.append('The supplementary public job index has anonymous request and page limits; it is not a complete employer inventory.')
  truncated=bool(cursor) or any('unavailable' in n or 'budget' in n for n in notices)
- return enterprise.Listings(jobs.values(),notices,completeness='partial' if truncated or not token else 'complete',pages_completed=page+1,truncated=truncated)
+ return enterprise.Listings(jobs.values(),notices,completeness='partial' if truncated or not token else 'complete',pages_completed=completed_pages,truncated=truncated)
