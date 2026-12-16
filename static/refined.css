@@ -36,3 +36,11 @@ button:active,.button:active{transform:translateY(1px)}button[aria-busy="true"],
 .company-history-strip{display:none}.auth-form select{width:100%;max-width:100%;white-space:normal}
 @media(max-width:760px){.agent-execution{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}.activity-card{padding:1rem}.results-heading{gap:.8rem;align-items:flex-start}.results-tools .button{min-height:44px}.dialog-inner{padding:1.1rem}}
 @media(prefers-reduced-motion:reduce){.is-working::after{animation:none}.button,.nav-button,.mode-switch button{transition:none}}
+.quick-facets{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:11px 0 2px}
+.quick-pill{border:1px solid #d2e0ea;background:#fff;color:#4a6380;border-radius:999px;padding:5px 11px;font-size:.75rem;font-weight:600;min-height:30px;white-space:nowrap}
+.quick-pill:hover{background:#eef5fd;border-color:#a5c2e2;color:#1d4e89}
+.quick-pill.active{background:#e7f5f0;border-color:#8ac7b5;color:#0b6b5d}
+.quick-pill.reset-pill{background:#f5f7fa;border-color:#d8e0eb;color:#62738a}
+.deck-filter-btn{border:1px solid #dbe5ef;background:#f7fafe;color:#4a688d;border-radius:6px;padding:4px 9px;font-size:.75rem;font-weight:600;margin-left:auto;white-space:nowrap}
+.deck-filter-btn:hover,.deck-filter-btn.active{background:#e7f4ef;border-color:#93cbb9;color:#0c6d5f}
+@media(max-width:760px){.quick-facets{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}}

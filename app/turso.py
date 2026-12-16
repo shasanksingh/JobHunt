@@ -6,6 +6,7 @@ automatic write retries. An ambiguous network failure must not repeat a write.
 import base64
 import binascii
 import math
+import os
 import hashlib
 import threading
 import sqlite3
@@ -62,16 +63,30 @@ class Cursor:
         return rows
 
 
+class TursoRequestError(sqlite3.OperationalError):
+    """A redacted transport/protocol failure, distinct from a missing schema."""
+
+
+def request_timeout():
+    try:
+        seconds = float(os.getenv('JOBHUNT_TURSO_TIMEOUT', '15'))
+    except ValueError:
+        raise RuntimeError('JOBHUNT_TURSO_TIMEOUT must be a number between 1 and 300 seconds.') from None
+    if not math.isfinite(seconds) or not 1 <= seconds <= 300:
+        raise RuntimeError('JOBHUNT_TURSO_TIMEOUT must be between 1 and 300 seconds.')
+    return seconds
+
+
 _HTTP = threading.local()
 
 
-def pooled_client(url,token):
+def pooled_client(url,token,timeout):
     # Reuse TLS connections in each server thread; SQL transaction batons remain per Connection.
-    key=(httpx.Client,url,hashlib.sha256(token.encode()).digest())
+    key=(httpx.Client,url,hashlib.sha256(token.encode()).digest(),timeout)
     previous=getattr(_HTTP,'entry',None)
     if previous and previous[0]==key and not previous[1].is_closed:return previous[1]
     if previous:previous[1].close()
-    client=httpx.Client(headers={'Authorization':'Bearer '+token},timeout=15,follow_redirects=False,
+    client=httpx.Client(headers={'Authorization':'Bearer '+token},timeout=httpx.Timeout(timeout,connect=15),follow_redirects=False,
                         limits=httpx.Limits(max_connections=8,max_keepalive_connections=4,keepalive_expiry=30))
     _HTTP.entry=(key,client)
     return client
@@ -83,8 +98,9 @@ class Connection:
         if parsed.scheme not in {'libsql', 'https'} or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in {'', '/'}:
             raise RuntimeError('Use the libsql:// or https:// database URL, without a path or query.')
         self.url = urlunsplit(('https', parsed.netloc, '/v2/pipeline', '', ''))
+        self.timeout = request_timeout()
         self.owns_client = transport is not None
-        self.client = httpx.Client(headers={'Authorization': 'Bearer ' + token}, timeout=15, follow_redirects=False, transport=transport) if self.owns_client else pooled_client(self.url,token)
+        self.client = httpx.Client(headers={'Authorization': 'Bearer ' + token}, timeout=httpx.Timeout(self.timeout,connect=15), follow_redirects=False, transport=transport) if self.owns_client else pooled_client(self.url,token,self.timeout)
         self.baton = None
         self.transactional = transactional
 
@@ -98,8 +114,26 @@ class Connection:
             response = self.client.post(self.url, json=body)
             response.raise_for_status()
             payload = response.json()
-        except (httpx.HTTPError, ValueError):
-            raise sqlite3.OperationalError('Turso request failed; check connectivity, database URL and token.') from None
+        except httpx.HTTPStatusError as exc:
+            status = exc.response.status_code
+            hints = {
+                401: 'Authentication rejected. Check that TURSO_AUTH_TOKEN is a current database token for this database.',
+                403: 'Access denied. Check database-token permissions and provider access restrictions.',
+                404: 'Database endpoint not found. Check TURSO_DATABASE_URL and that the database supports libSQL /v2/pipeline.',
+                429: 'Provider rate limit reached. Wait before running maintenance again.',
+            }
+            hint = hints.get(status, 'The database service returned an HTTP error; check its status and endpoint configuration.')
+            raise TursoRequestError(f'Turso HTTP {status}: {hint} Response contents were withheld.') from None
+        except httpx.TimeoutException:
+            raise TursoRequestError(f'Turso request timed out (read timeout: {self.timeout:g}s; connect timeout: 15s). Check connectivity; maintenance supports --timeout 120. A write may have reached the server; it was not automatically retried.') from None
+        except httpx.ConnectError:
+            raise TursoRequestError('Turso connection failed before an HTTP response. Check the database hostname, DNS, internet access, proxy and TLS certificates.') from None
+        except httpx.HTTPError:
+            raise TursoRequestError('Turso transport failed. Check network/proxy connectivity. A write may have reached the server; it was not automatically retried.') from None
+        except ValueError:
+            raise TursoRequestError('Turso returned invalid JSON. Check that the URL is the libSQL database endpoint; response contents were withheld.') from None
+        if not isinstance(payload, dict):
+            raise TursoRequestError('Turso returned an unexpected response format; response contents were withheld.')
         self.baton = payload.get('baton')
         if payload.get('base_url'):
             # Routing URL is provided by the authenticated database service.

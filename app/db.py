@@ -10,7 +10,7 @@ import uuid
 from . import runtime
 
 ROOT=Path(__file__).resolve().parents[1]
-SCHEMA_VERSION='4'
+SCHEMA_VERSION='5'
 
 
 def db_path():
@@ -35,8 +35,11 @@ def connection(transactional=True):
 
 
 def check_schema():
+    from .turso import TursoRequestError
     try:
         ready=query("SELECT value FROM app_meta WHERE key='schema_version'")
+    except TursoRequestError:
+        raise
     except sqlite3.Error:
         raise RuntimeError('Database is not initialized. Run tools/deploy_db.py init before deployment.') from None
     if not ready or ready[0]['value']!=SCHEMA_VERSION:
@@ -45,6 +48,10 @@ def check_schema():
         query('SELECT 1 FROM source_health LIMIT 1')
         query('SELECT 1 FROM account_recovery LIMIT 1')
         query('SELECT 1 FROM password_events LIMIT 1')
+        query('SELECT title,country_code,published_ts,is_active,missing_streak,company_key,valid_through_ts,exp_min,exp_max,exp_kind,location,workplace FROM jobs LIMIT 1')
+        query('SELECT rowid FROM jobs_fts LIMIT 1')
+    except TursoRequestError:
+        raise
     except sqlite3.Error:
         raise RuntimeError(f'Database schema is missing required tables. Run tools/deploy_db.py init before deployment.') from None
 
@@ -79,6 +86,8 @@ def init(interrupt_runs=True):
 
 
         ''')
+        from . import job_index
+        job_index.migrate(db)
         # One-time migration: preserve the sole existing local owner as administrator.
         if not db.execute("SELECT key FROM app_meta WHERE key='admin_bootstrap'").fetchone():
             owners=db.execute('SELECT id FROM users ORDER BY created LIMIT 2').fetchall()

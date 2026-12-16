@@ -25,6 +25,29 @@ def sync():
    else:status='connected' if row['expires']>time.time() else 'needs_recheck'
    health.append((status,row['fetched'] or None,row['error'],row['source']))
   c.executemany('UPDATE employer_directory SET status=?,last_checked=?,error=? WHERE source_key=?',health)
+ seed_health()
+
+
+def seed_health():
+ """Import historical registry evidence only for sources with no runtime health row."""
+ from datetime import datetime,timezone
+ registry=Path(__file__).resolve().parents[1]/'data/source-registry.json'
+ def epoch(value):
+  try:
+   date=datetime.fromisoformat(str(value).replace('Z','+00:00'))
+   return (date if date.tzinfo else date.replace(tzinfo=timezone.utc)).timestamp()
+  except (TypeError,ValueError):return None
+ rows=[]
+ for item in json.loads(registry.read_text(encoding='utf-8')):
+  if not item.get('active'):continue
+  rows.append((item['id'],int(bool(item.get('identity_verified'))),int(bool(item.get('listing_detail_verified'))),
+   item.get('crawl_completeness','unknown'),item.get('failure_category'),
+   None if item.get('publication_date_available') is None else int(bool(item['publication_date_available'])),
+   epoch(item.get('last_verified_at') or item.get('verified_at')),epoch(item.get('last_attempt_at')),
+   item.get('observed_count',item.get('public_jobs_observed',0)),item.get('authoritative_total'),
+   db.encode(['Historical registry evidence; runtime refresh status is recorded separately.']+list(item.get('notices',[])))))
+ with db.connection(transactional=False) as c:
+  c.executemany('INSERT OR IGNORE INTO source_health(source_key,identity_verified,listing_detail_verified,crawl_completeness,failure_category,publication_date_available,last_verified_at,last_attempt_at,observed_count,authoritative_total,notices) VALUES(?,?,?,?,?,?,?,?,?,?,?)',rows)
 
 
 def record(key,count=None,error='',code=None,*,completeness='unknown',authoritative_total=None,failure_category=None,pub_available=None,identity_verified=None,listing_detail_verified=None,notices=()):

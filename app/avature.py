@@ -34,9 +34,7 @@ async def detail(client,job):
     html=await portal.page(client,job['apply_url'],base)
     rows=enterprise.jsonld_jobs(html,job['source'],company,job['apply_url'])
     if rows:
-        data=next((r for r in rows if str(r.get('_explicit_id'))==job['source_id'] or r['title'].casefold()==job['title'].casefold()),None)
-        if data is None:raise ValueError('Employer detail identity mismatch.')
-        job.update({k:v for k,v in data.items() if k not in ('id','source_id','source')})
+        job.update(portal.validated_posting(job,rows,base))
     else:
         lines=[x.strip() for x in plain(html).splitlines() if x.strip()]
         if 'Job details' not in lines:raise ValueError('Employer job details absent.')

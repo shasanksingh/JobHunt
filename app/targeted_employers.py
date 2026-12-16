@@ -30,7 +30,7 @@ def phenom_job(raw,key='phenom:idfcfirst'):
     path_prefix=PHENOM_PATHS[key]
     path=path_prefix+'/job/'+quote(identity)+'/'+quote(re.sub(r'[^A-Za-z0-9]+','-',title).strip('-'))
     body=plain(raw.get('description') or '')
-    return enterprise.generic_job(key,company,identity,title,raw.get('location',''),body,base+path,raw.get('postedDate'),needs_details=not bool(body),country_code='IN' if str(raw.get('country','')).casefold()=='india' or key=='phenom:idfcfirst' else '',date_precision='day' if 'T00:00:00' in str(raw.get('postedDate')) else 'timestamp')
+    return enterprise.generic_job(key,company,identity,title,raw.get('location',''),body,base+path,raw.get('postedDate'),needs_details=not bool(body),country_code='IN' if str(raw.get('country','')).casefold()=='india' or key=='phenom:idfcfirst' else '',date_precision='day' if re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(raw.get('postedDate',''))) else 'timestamp' if raw.get('postedDate') else None)
 
 async def phenom(client,key,filters):
     jobs={};notices=[];pages_completed=0;truncated=False;total_hits=None

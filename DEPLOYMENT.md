@@ -15,7 +15,7 @@ cd D:\Project\JobHunt
 
 The command prints a private `.local\exports\jobhunt-<timestamp>.sqlite` path. In Turso, create a new **jobhunt** database using **Upload SQLite File**, and upload that snapshot. Do not upload the database to GitHub or include it in the app deployment. Keep the original local database as a rollback copy. The snapshot deliberately clears browser sessions and rate-limit records; sign in again after migration.
 
-For a fresh app, create an empty libSQL database instead; skip `backup` and the migration comparison below.
+For a fresh app, create an empty libSQL database instead. For an existing production database, keep using it: take a provider backup before the additive migration, and do not replace it with a local snapshot. The upload procedure above is only for an initial migration into a new database.
 
 Create a database-scoped read/write authentication token and copy the database URL. These are server-side values, not frontend settings.
 
@@ -34,15 +34,15 @@ Do not paste credentials into chat. The file is excluded by both Git and the dep
 .\.venv\Scripts\python.exe tools\deploy_db.py init --env-file .env.deploy
 ```
 
-This command applies the current schema version (`4`, which adds hashed account recovery and password-reset auditing alongside source health, search and queue tables) non-destructively: existing accounts, resumes, agents, runs, jobs, saved matches, roles, employer connections, and employer submissions are preserved. Running the web app or queue worker against an older schema (such as a version-2 database missing `source_health`) is rejected at startup until `tools/deploy_db.py init` has updated the schema.
+This command applies the current schema version (`5`, which adds indexed public-job fields, FTS5 search and safe absence tracking while retaining account recovery, source health and queue tables) non-destructively: existing accounts, resumes, agents, runs, jobs, saved matches, roles, employer connections, and employer submissions are preserved. Running the web app or queue worker against an older schema (such as a version-2 database missing `source_health`) is rejected at startup until `tools/deploy_db.py init` has updated the schema.
 
-If you uploaded a snapshot, compare the durable data before enabling the website. Replace the path with the actual exported file:
+Verify schema readiness, aggregate table counts, foreign keys and the full-text index before enabling the updated website:
 
 ```powershell
-.\.venv\Scripts\python.exe tools\deploy_db.py verify --env-file .env.deploy --source ".local\exports\jobhunt-YOUR-TIMESTAMP.sqlite"
+.\.venv\Scripts\python.exe tools\deploy_db.py verify --env-file .env.deploy
 ```
 
-The comparison checks complete account, agent, run, job, saved-match, role, connection and employer-request rows. It does not print their private contents. Schema initialization adds missing tables and preserves existing application data. Cached employer connection health may be refreshed. Browser sessions, rate counters and old execution-duration fields are intentionally not copied/preserved.
+Verification reads aggregate counts and integrity metadata, not private row values. Compare the counts with the pre-migration backup; this is not a byte-for-byte data comparison. Schema initialization adds missing columns/tables and preserves accounts, resumes, agents, runs, jobs, saved/application states, roles, connections, requests and recovery records. It removes expired sessions/rate counters and legacy duration fields from run summaries. Upload snapshots intentionally omit browser sessions; an in-place migration preserves unexpired sessions.
 
 For a fresh database, create the administrator locally. If that account already exists, this grants its admin role without changing its password:
 
@@ -151,3 +151,49 @@ This release also fixes unpadded base64 BLOB responses from libSQL. The previous
 
 
 December 7 coverage correction (`20261207.1`): Zoho root boards now follow the canonical career-site name published in their public page configuration, so summary pages no longer lose job descriptions and publication dates. New verified employer feeds include Hammoq, Innefu Labs, Eton Technologies, Empower, Siemens Healthineers and Siemens, plus verified India-focused Ashby/Zoho boards. The Siemens adapter follows public Avature pagination and checks detail identity before indexing. Newest dated inventory rows are processed first. Related ML roles must match documented ML capabilities and remain separately labelled. An advertised experience target's upper end produces a level-review note; an explicit maximum remains enforced, as does every mandatory minimum. No numeric/date filter is silently widened. Configure `CRON_SECRET` as sensitive, redeploy, and invoke the protected maintenance endpoint to verify actual queue fan-out; feed registration alone does not populate the index.
+
+
+## Current release: schema 5 and indexed public search (20261216.1)
+
+This section supersedes the historical schema-3/schema-4 release notes above. Do not run migrations in Vercel's build command. Keep the existing database and take a Turso/provider backup first. Pause new searches/cron delivery during the upgrade window; old code requires its old exact schema version, and new code requires schema 5.
+
+From a local PowerShell terminal in `D:\Project\JobHunt`:
+
+```powershell
+.\.venv\Scripts\python.exe tools\deploy_db.py init --env-file .env.deploy
+.\.venv\Scripts\python.exe tools\deploy_db.py verify --env-file .env.deploy
+```
+
+`init` upgrades v2/v3/v4 in place and backfills only public vacancies into structured search columns and FTS5. It does not reset accounts, profiles, agents, personal runs or saved statuses. `verify` checks the schema, table counts, foreign keys and FTS integrity without loading private account/resume records for comparison. The database must support SQLite **FTS5**; retain this app's **libSQL** database. The separate TursoDB engine has different FTS syntax and is not a drop-in substitute ([libSQL FTS5 implementation](https://github.com/tursodatabase/libsql/tree/main/libsql-sqlite3/ext/fts5), [TursoDB compatibility](https://github.com/tursodatabase/turso/blob/main/COMPAT.md)). Failure to create FTS5 stops migration readiness instead of silently claiming success.
+
+Then deploy this source through the existing Git-connected Vercel project or upload `.local/exports/JobHunt-vercel-source.zip` using your established source deployment workflow. The ZIP is source-only; local databases, secrets, tests and maintenance tools are excluded. These local changes do not automatically update production.
+
+After the production deployment:
+
+1. Confirm `/api/health` returns `20261216.1` and assets use `v=20261216.1`.
+2. Browse Classic Search while signed out. Change role, location, experience and date filters; Refresh should re-query the public index without creating a personal run. Login is required when saving/tracking or using a resume profile.
+3. Confirm a profile with 2.2 years; the existing agent proposal remains 1?3 years with exact experience compatibility. Check unrelated roles are excluded and unknown dates are not substituted with discovery time.
+4. Sign in and confirm saved/application history and one-agent ownership. Delete a test agent and check its saved-search pill disappears immediately. Use separate test accounts, not production personal data, for destructive checks.
+5. Invoke the existing protected maintenance endpoint through your local authenticated tooling, or allow Vercel cron to run. Do not paste its bearer secret into chat. Check `inventory_queued`, `jobhunt-inventory` delivery progress and admin source health; queued counts are not proof of complete coverage.
+6. Verify complete inventories report cumulative unique counts and retain failed detail payloads. Partial/unknown/error cycles must not expire jobs. Only two distinct complete error-free queue cycles deactivate absent vacancies, preserving saved/application history.
+
+Public search returns only currently indexed eligible vacancies. It cannot fetch new employer records merely by refreshing the page. Freshness and coverage depend on the queue, upstream availability and authoritative publication dates; no HiringCafe-equivalent total is guaranteed.
+
+For rollback, retain the pre-upgrade source and private database backup. Restore into a separate provider database and verify it before switching production. Rolling back only source to schema-4 code against a schema-5 database will fail its readiness check. Never overwrite the live database with a stale local SQLite file.
+
+Local validation for this release is recorded in `.local/exports/schema5-validation.json` (aggregate metadata only). No live credentials were read and no Turso migration or Vercel deployment was performed in this implementation run.
+
+
+### Diagnose a Turso connection or migration failure
+
+Run these commands locally, not in the Vercel build command:
+
+```powershell
+.\.venv\Scripts\python.exe tools\deploy_db.py doctor --env-file .env.deploy --timeout 30
+.\.venv\Scripts\python.exe tools\deploy_db.py init --env-file .env.deploy --timeout 120
+.\.venv\Scripts\python.exe tools\deploy_db.py verify --env-file .env.deploy --timeout 120
+```
+
+`doctor` performs a read-only connection/authentication check and reads only the schema marker. It does not establish write permission or schema integrity. HTTP 401 indicates rejected authentication; 403 indicates denied access; 404 indicates an incorrect or unsupported endpoint; 429 indicates rate limiting. Connection errors and timeouts are reported separately. Error output never includes tokens, response bodies, SQL parameters or private database rows. Do not paste your environment file into chat.
+
+Maintenance defaults to a 120-second read timeout per request; connection establishment remains capped at 15 seconds. Normal application requests retain their 15-second default. A timed-out write is not automatically retried because it may have reached the server. Once connectivity is restored, run the idempotent schema `init` and then `verify`; do not replace the live database or assume that an interrupted migration made no changes.

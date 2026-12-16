@@ -17,7 +17,7 @@ from . import db,ai,parsing,sources,service,runtime,search_queue
 from .models import Credentials,AgentCreate,AgentConfirm,FilterConfirm,Filters,Message,JobStatus,Profile,AccountUpdate,EmployerSubmission,SubmissionReview,Registration,RecoverySetup,PasswordRecovery,AdminPasswordReset
 
 ROOT=Path(__file__).resolve().parents[1]
-load_dotenv(ROOT/'.env')
+if os.environ.get('PYTHON_DOTENV_DISABLED')!='1':load_dotenv(ROOT/'.env')
 ORIGIN=(os.environ.get('APP_ORIGIN') or ('https://'+os.environ['VERCEL_URL'] if os.environ.get('VERCEL_URL') else 'http://127.0.0.1:4280')).rstrip('/')
 ORIGINS={ORIGIN}
 if ORIGIN=='http://127.0.0.1:4280':ORIGINS.add('http://localhost:4280')
@@ -35,7 +35,7 @@ async def lifespan(app):
     if tasks:await asyncio.gather(*tasks,return_exceptions=True)
 
 
-APP_VERSION='20261207.1'
+APP_VERSION='20261216.1'
 
 app=FastAPI(title='JobHunt',docs_url=None,redoc_url=None,openapi_url=None,lifespan=lifespan)
 app.add_middleware(TrustedHostMiddleware,allowed_hosts=list({urlsplit(ORIGIN).hostname,'127.0.0.1','localhost'}))
@@ -441,12 +441,12 @@ def jobs(status:str='all',sort:str='fit',page:int=1,group:str='all',scope:str='c
     runs=db.query("SELECT id,status,summary FROM runs WHERE agent_id=? AND status!='library' ORDER BY started DESC LIMIT 1",(item['id'],))
     latest=runs[0] if runs else None
     if latest:latest['summary']=db.strip_execution_metrics(json.loads(latest['summary']))
-    rows=db.query('SELECT j.data,j.first_seen,j.last_seen,m.run_id,m.score,m.reasons,m.status FROM matches m JOIN jobs j ON j.id=m.job_id WHERE m.agent_id=?',(item['id'],))
+    rows=db.query('SELECT j.data,j.first_seen,j.last_seen,j.is_active,m.run_id,m.score,m.reasons,m.status FROM matches m JOIN jobs j ON j.id=m.job_id WHERE m.agent_id=?',(item['id'],))
     from .alignment import candidate_profile
     profile=candidate_profile(item['profile'],item.get('resume_text',''))
     filters=Filters.model_validate(item['filters'] or {});current=[];earlier=[];tracked=[];matched_ids=set()
     for row in rows:
-        job=json.loads(row.pop('data'));matched_ids.add(job['id']);original=json.loads(row['reasons']);row['reasons']=original
+        job=json.loads(row.pop('data'));job['is_active']=bool(row['is_active']);matched_ids.add(job['id']);original=json.loads(row['reasons']);row['reasons']=original
         evaluated,why=evaluate_job(job,filters,profile)
         if evaluated:
             row['score'],row['reasons']=evaluated
@@ -479,6 +479,9 @@ def jobs(status:str='all',sort:str='fit',page:int=1,group:str='all',scope:str='c
 
 @app.patch('/api/jobs/{job_id}')
 def job_status(job_id:str,data:JobStatus,person=Depends(user)):
+    if not db.agent(person['id']):
+        try:db.execute('INSERT INTO agents(id,user_id,name,created) VALUES(?,?,?,?)',(db.uid(),person['id'],'My job search',time.time()))
+        except sqlite3.IntegrityError:pass
     item=own_agent(person)
     if not db.execute('UPDATE matches SET status=? WHERE agent_id=? AND job_id=?',(data.status,item['id'],job_id)):
         rows=db.query('SELECT data FROM jobs WHERE id=?',(job_id,))
@@ -496,21 +499,32 @@ def job_status(job_id:str,data:JobStatus,person=Depends(user)):
 
 
 @app.get('/api/catalog')
-def catalog(request:Request,page:int=1):
-    if page<1 or page>500:raise HTTPException(400,'Invalid page.')
+def catalog(request:Request,page:int=1,filters:str|None=None,sort:str='fit',group:str='all'):
+    if page<1 or page>500 or sort not in {'fit','newest','company'} or group not in {'all','exact','related'}:raise HTTPException(400,'Invalid catalog page, sort or group.')
+    try:
+        if filters is not None and len(filters)>16000:raise ValueError()
+        selected=Filters.model_validate_json(filters) if filters is not None else Filters(roles=[],experience_max=60,lookback_days=365)
+    except ValueError:raise HTTPException(400,'Choose valid search filters and ranges.') from None
     try:person=user(request);item=db.agent(person['id'])
     except HTTPException:item=None
+    profile={}
+    if selected.compatible_only or selected.resume_match:
+        if not item:raise HTTPException(401,'Sign in and confirm your resume to use personalised compatibility filters.')
+        if item['profile'].get('experience_years') is None:raise HTTPException(400,'Confirm your resume profile before using compatibility filters.')
+        from .alignment import candidate_profile
+        profile=candidate_profile(item['profile'],item.get('resume_text',''))
     statuses={r['job_id']:r['status'] for r in db.query('SELECT job_id,status FROM matches WHERE agent_id=?',(item['id'],))} if item else {}
-    rows=db.query('SELECT data,last_seen FROM jobs ORDER BY last_seen DESC LIMIT 3000')
-    result=[]
-    for row in rows:
-        job=json.loads(row['data'])
-        if not job.get('description') or job.get('needs_details'):continue
-        job.update(status=statuses.get(job['id'],'new'),last_seen=row['last_seen'])
-        if job['status']!='hidden':result.append(job)
-    result.sort(key=lambda j:(j.get('published_at') or '',j['last_seen']),reverse=True)
-    from .result_views import company_page
-    return {**company_page(result,page),'cached':True}
+    from .catalog import search
+    return {**search(selected,page,sort,group,profile,statuses),'app_version':APP_VERSION}
+
+
+@app.get('/api/catalog/{job_id}')
+def catalog_detail(job_id:str):
+    rows=db.query('SELECT data,is_active FROM jobs WHERE id=?',(job_id,))
+    if not rows:raise HTTPException(404,'Employer posting not found.')
+    job=json.loads(rows[0]['data'])
+    if job.get('needs_details') or not job.get('description'):raise HTTPException(404,'Public posting details are not verified.')
+    return {'job':{**job,'is_active':bool(rows[0]['is_active'])}}
 
 
 @app.post('/api/classic/search')
@@ -536,7 +550,7 @@ def resolve_source(data:Message,person=Depends(user)):
     try:
         key=source_from_url(data.message) if data.message.startswith('https://') else data.message
         sources.validate_source(key or '')
-    except (ValueError,TypeError):raise HTTPException(400,'Paste a Greenhouse, Ashby, Lever or Workday employer career-board URL.') from None
+    except (ValueError,TypeError):raise HTTPException(400,'Paste a supported employer career-board URL, such as Zoho, SmartRecruiters, Ashby, Greenhouse or Workday.') from None
     return {'source':{'id':key,'name':sources.NAMES.get(key,key.split(':')[1])}}
 
 

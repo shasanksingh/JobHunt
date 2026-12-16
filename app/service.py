@@ -13,10 +13,24 @@ SEARCH_SLOTS=asyncio.Semaphore(3)
 
 
 def store_jobs(jobs,as_of):
-    rows=[(j['id'],j['source'],j['source_id'],db.encode(j),as_of,as_of) for j in jobs if not j.get('needs_details') and j.get('description')]
+    from .matching import parse_time,company_key
+    from .parsing import job_experience
+    def stamp(value):
+        date=parse_time(value)
+        return date.timestamp() if date else None
+    rows=[]
+    for j in jobs:
+        if j.get('needs_details') or not j.get('description'):continue
+        exp=job_experience(j)
+        rows.append((j['id'],j['source'],j['source_id'],db.encode(j),as_of,as_of,
+                     j.get('title',''),j.get('company',''),j.get('country_code') or '',j.get('location',''),j.get('workplace',''),
+                     ' '.join(j.get('skills',[])),exp.get('min'),exp.get('max'),exp.get('kind','unknown'),
+                     j.get('published_at'),stamp(j.get('published_at')),j.get('valid_through'),stamp(j.get('valid_through')),company_key(j.get('company',''))))
     if not rows:return
-    with db.connection(transactional=False) as c:
-        c.executemany('INSERT INTO jobs(id,source,source_id,data,first_seen,last_seen) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data,last_seen=MAX(jobs.last_seen,excluded.last_seen)',rows)
+    columns='id,source,source_id,data,first_seen,last_seen,title,company,country_code,location,workplace,skills,exp_min,exp_max,exp_kind,published_at,published_ts,valid_through,valid_through_ts,company_key'
+    updates=','.join(name+'=excluded.'+name for name in columns.split(',')[6:])
+    with db.connection() as c:
+        c.executemany('INSERT INTO jobs('+columns+') VALUES('+','.join('?' for _ in columns.split(','))+') ON CONFLICT(id) DO UPDATE SET data=excluded.data,last_seen=MAX(jobs.last_seen,excluded.last_seen),is_active=1,missing_streak=0,'+updates,rows)
 
 
 
@@ -48,7 +62,7 @@ def _schedule_boards(keys,filters):
     for prov,items in by_provider.items():
         items.sort(key=lambda k:(-bool(regional.get(k) or 'IN' in sources.MARKETS.get(k,[]) and any(p.lower()=='india' for p in filters.locations)),fetched_by_source.get(k,0)))
     # Round-robin across providers so slow enterprise portals cannot starve fast feeds.
-    order=['headcount','greenhouse','ashby','lever','smartrecruiters','eightfold','oracle','career','phenom','rippling','keka','bofa','amazon','successfactors','talentbrew','workday','icims']
+    order=['headcount','greenhouse','ashby','lever','zoho','recruitee','breezy','workable','smartrecruiters','avature','eightfold','oracle','career','phenom','rippling','keka','bofa','amazon','successfactors','talentbrew','workday','icims']
     provs=[p for p in order if p in by_provider]+[p for p in sorted(by_provider) if p not in order]
     live_keys=[];idx=0
     while True:
@@ -70,23 +84,15 @@ def selected_sources(filters):
 
 
 def recent_index(filters,keys):
-    """Read relevant verified rows once; final matching still applies every exact filter."""
+    """Seed agent matches from the same active, strictly filtered public index."""
     if not keys:return []
-    from datetime import timedelta
-    # Broad SQL cutoff only trims obviously old rows. Exact dates/timezones are checked by evaluate_job.
-    cutoff=(datetime.now(timezone.utc)-timedelta(days=filters.lookback_days+2)).isoformat()
-    if filters.date_mode=='range' and filters.date_from:
-        cutoff=(datetime.combine(filters.date_from,datetime.min.time(),tzinfo=timezone.utc)-timedelta(days=2)).isoformat()
-    date_clause="julianday(json_extract(data,'$.published_at'))>=julianday(?)"
-    if filters.include_unknown_date:date_clause="(julianday(json_extract(data,'$.published_at')) IS NULL OR "+date_clause+")"
-    sql="SELECT data,last_seen FROM jobs WHERE source IN ("+','.join('?' for _ in keys)+") AND last_seen>? AND "+date_clause
-    args=[*keys,time.time()-86400,cutoff]
-    if filters.locations and all(place.lower()=='india' for place in filters.locations):
-        from .matching import LOCATION_ALIASES
-        places=LOCATION_ALIASES['india']
-        sql+=" AND (upper(json_extract(data,'$.country_code')) IN ('IN','IND') OR "+' OR '.join("lower(json_extract(data,'$.location')) LIKE ?" for _ in places)+")"
-        args.extend('%'+place+'%' for place in places)
-    return db.query(sql,tuple(args))
+    from .catalog import candidate_sql
+    where,args=candidate_sql(filters,datetime.now(timezone.utc))
+    # A failed refresh must not hide an otherwise eligible active vacancy merely
+    # because its last verification is older than 24h. Two complete misses own
+    # deactivation; employer publication dates still enforce the selected window.
+    where+=' AND j.source IN (SELECT value FROM json_each(?))'
+    return db.query('SELECT j.data,j.last_seen FROM jobs j WHERE '+where,(*args,db.encode(keys)))
 
 
 def write_matches(agent_id,run_id,rows,lease_owner=None):
@@ -265,7 +271,7 @@ async def search(agent,run_id,lease_owner=None):
                     except asyncio.CancelledError:raise
                     except (TimeoutError,httpx.HTTPError):summary['errors'].append({'source':'discovery','message':'Discovery timed out; employer scans continued independently.'})
                 summary['stage']='fetching';await progress(f'Checking {len(keys)} employer feeds concurrently. Cached boards are reused for 10 minutes.')
-                fast_providers={'greenhouse','ashby','lever','keka','amazon','headcount','zoho','recruitee'}
+                fast_providers={'greenhouse','ashby','lever','keka','amazon','headcount','zoho','recruitee','breezy','workable'}
                 fast_queue=asyncio.Queue();slow_queue=asyncio.Queue()
                 for k in cached_keys+live_keys:
                     (fast_queue if (k.split(':',1)[0] in fast_providers or k=='career:infosys') else slow_queue).put_nowait(k)

@@ -60,6 +60,7 @@ def company_key(value):
 
 def filter_job(job,filters,profile,now=None,skip_date=False):
     now=now or datetime.now(timezone.utc);title=job['title'].lower();reasons=[]
+    if job.get('is_active') is False or job.get('is_active')==0:return False,['Employer vacancy was absent from two complete inventories.']
     closes=parse_time(job.get('valid_through'))
     if closes and closes<now:return False,['Employer application deadline has passed.']
     if filters.source_scope=='selected' and job.get('source') not in filters.sources:return False,['Employer source is outside your selected boards.']

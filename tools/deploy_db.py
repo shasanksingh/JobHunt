@@ -13,11 +13,14 @@ sys.path.insert(0, str(ROOT))
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['backup', 'init', 'verify', 'admin'])
+    parser.add_argument('command', choices=['backup', 'doctor', 'init', 'verify', 'admin'])
     parser.add_argument('--env-file', type=Path)
     parser.add_argument('--source', type=Path, default=ROOT / '.local/jobhunt.sqlite')
     parser.add_argument('--email', help='Admin email; passwords are requested privately.')
+    parser.add_argument('--timeout', type=int, default=120, help='Database read timeout in seconds (1-300; default: 120).')
     args = parser.parse_args()
+    if not 1 <= args.timeout <= 300:
+        parser.error('--timeout must be between 1 and 300 seconds')
     from app import db
     if args.command == 'backup':
         source = args.source.resolve(strict=True)
@@ -44,31 +47,45 @@ def main():
     os.environ['SEARCH_BACKEND'] = 'vercel'
     from app import runtime
     runtime.validate()
+    os.environ['JOBHUNT_TURSO_TIMEOUT'] = str(args.timeout)
+    print('Checking database connectivity and authentication...', flush=True)
+    db.query('SELECT 1 AS connection_ok')
+    print('Connection and read authentication passed. Credentials were not displayed.', flush=True)
+    if args.command == 'doctor':
+        # Read only: no migrations, private rows, or write-permission probes.
+        exists = db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='app_meta'")
+        if exists:
+            version = db.query("SELECT value FROM app_meta WHERE key='schema_version'")
+            # Only print recognized schema values, never arbitrary database contents.
+            value = str(version[0]['value']) if version else ''
+            label = value if value in {'2', '3', '4', db.SCHEMA_VERSION} else 'unset or unrecognized'
+            print('Schema marker: ' + label, flush=True)
+        else:
+            print('Schema marker: not initialized.', flush=True)
+        print('Read-only check passed. Run init, then verify. Write permissions and full schema integrity are checked by those commands.', flush=True)
+        return
     if args.command == 'init':
+        print('Applying schema and public-job index migrations; keep this terminal open...', flush=True)
         db.init(interrupt_runs=False)
         db.check_schema()
         print(f'Turso schema version {db.SCHEMA_VERSION} is ready. Existing users, passwords, jobs and saved states were preserved.')
     elif args.command == 'verify':
+        print('Verifying schema and aggregate integrity...', flush=True)
         db.check_schema()
-        source = args.source.resolve(strict=True)
-        tables = ['users', 'agents', 'jobs', 'matches', 'runs', 'user_roles', 'employer_connections', 'employer_submissions']
-        with sqlite3.connect(source.as_uri() + '?mode=ro', uri=True) as local:
-            local.row_factory = sqlite3.Row
-            for table in tables:
-                if not local.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
-                    continue
-                expected = [dict(r) for r in local.execute('SELECT * FROM ' + table)]
-                actual = db.query('SELECT * FROM ' + table)
-                # Schema initialization intentionally removes old execution-duration fields.
-                if table == 'runs':
-                    import json
-                    for row in expected:
-                        row['summary'] = db.encode(db.strip_execution_metrics(json.loads(row['summary'])))
-                canonical = lambda rows: sorted(db.encode({k:r[k] for k in sorted(r)}) for r in rows)
-                if canonical(expected) != canonical(actual):
-                    raise RuntimeError('Migration comparison failed for ' + table + '. Keep the original snapshot; do not switch production yet.')
-                print(table + ': preserved (' + str(len(expected)) + ')')
-        print('Migration verified. Sign in again on the deployed domain.')
+        # Verify readiness and aggregate integrity without loading private records.
+        tables=['users','agents','jobs','matches','runs','user_roles','employer_connections',
+                'employer_submissions','account_recovery','password_events','source_health']
+        for table in tables:
+            count=db.query('SELECT count(*) AS n FROM '+table)[0]['n']
+            print(table+': '+str(count)+' rows')
+        total=db.query('SELECT count(*) AS n FROM jobs')[0]['n']
+        indexed=db.query('SELECT count(*) AS n FROM jobs_fts')[0]['n']
+        if indexed!=total:raise RuntimeError('Full-text index count differs from public job rows; do not deploy until repaired.')
+        if db.query('PRAGMA foreign_key_check'):raise RuntimeError('Database has foreign-key integrity errors; keep the backup and investigate.')
+        # FTS integrity-check verifies postings and shadow-index consistency.
+        db.execute("INSERT INTO jobs_fts(jobs_fts) VALUES('integrity-check')")
+        print('Schema '+db.SCHEMA_VERSION+', FTS5 and foreign-key checks passed. No private row values were read or displayed.')
+        print('Compare these aggregate counts with your pre-migration backup. This is not a byte-for-byte account-data comparison.')
     else:
         db.check_schema()
         email = (args.email or input('Admin email: ')).strip().lower()

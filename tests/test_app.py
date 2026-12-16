@@ -285,7 +285,7 @@ def test_rejection_reasons_and_real_activity_are_reported(client,monkeypatch):
 
 def test_public_catalog_contains_no_private_profile_data(client):
     job=fixture_job()
-    db.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?)',(job['id'],job['source'],job['source_id'],db.encode(job),time.time(),time.time()))
+    service.store_jobs([job],time.time())
     response=client.get('/api/catalog')
     assert response.status_code==200
     data=response.json();assert data['total']==1 and data['companies']==1 and data['cached']
@@ -296,7 +296,7 @@ def test_public_catalog_contains_no_private_profile_data(client):
 
 def test_save_public_listing_without_search_is_private_and_not_a_search_run(client):
     job=fixture_job()
-    db.execute('INSERT INTO jobs VALUES(?,?,?,?,?,?)',(job['id'],job['source'],job['source_id'],db.encode(job),time.time(),time.time()))
+    service.store_jobs([job],time.time())
     register(client);client.post('/api/agent',json={},headers=HEADERS)
     response=client.patch('/api/jobs/'+job['id'],json={'status':'saved'},headers=HEADERS)
     assert response.status_code==200,response.text
@@ -383,7 +383,7 @@ def test_smartrecruiters_details_and_source_backed_dates():
         if '/postings/' not in request.url.path:
             offset=int(request.url.params.get('offset','0'));offsets.append(offset)
             return httpx.Response(200,json={'totalFound':2,'content':[{'id':str(offset+1),'name':'Software Engineer AI','releasedDate':'2026-11-26T08:00:00Z','location':{'city':'Pune','country':'in','fullLocation':'Pune, India'},'company':{'name':'Example'},'visibility':'PUBLIC'}]})
-        return httpx.Response(200,json={'jobAd':{'sections':{'jobDescription':{'text':'<p>Build GenAI services with Python. Minimum 2 years of experience.</p>'}}},'postingUrl':'https://jobs.smartrecruiters.com/Example/1','releasedDate':'2026-11-26T08:00:00Z'})
+        return httpx.Response(200,json={'id':'1','visibility':'PUBLIC','jobAd':{'sections':{'jobDescription':{'text':'<p>Build GenAI services with Python. Minimum 2 years of experience.</p>'}}},'postingUrl':'https://jobs.smartrecruiters.com/Example/1','releasedDate':'2026-11-26T08:00:00Z'})
     async def run():
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
             rows=await public_sources.smartrecruiters(c,'smartrecruiters:Example',Filters(locations=['India']))

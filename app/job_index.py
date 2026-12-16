@@ -1,0 +1,83 @@
+"""Versioned public-job search projection. No account or resume data is indexed."""
+import json
+from . import db
+
+COLUMNS={
+ 'title':"TEXT NOT NULL DEFAULT ''",'company':"TEXT NOT NULL DEFAULT ''",
+ 'company_key':"TEXT NOT NULL DEFAULT ''",'country_code':"TEXT NOT NULL DEFAULT ''",'location':"TEXT NOT NULL DEFAULT ''",
+ 'workplace':"TEXT NOT NULL DEFAULT ''",'skills':"TEXT NOT NULL DEFAULT ''",
+ 'exp_min':'REAL','exp_max':'REAL','exp_kind':"TEXT NOT NULL DEFAULT 'unknown'",
+ 'published_at':'TEXT','published_ts':'REAL','valid_through':'TEXT','valid_through_ts':'REAL',
+ 'is_active':'INTEGER NOT NULL DEFAULT 1','missing_streak':'INTEGER NOT NULL DEFAULT 0'}
+
+
+def migrate(conn):
+    present={r['name'] for r in conn.execute('PRAGMA table_info(jobs)').fetchall()}
+    changed=not set(COLUMNS)<=present
+    for name,kind in COLUMNS.items():
+        if name not in present:conn.execute('ALTER TABLE jobs ADD COLUMN '+name+' '+kind)
+    prior=conn.execute("SELECT value FROM app_meta WHERE key='job_projection'").fetchone()
+    if changed or not prior or prior['value']!='5':
+        # Only public vacancy JSON is projected; original JSON and all relationships remain intact.
+        data="CASE WHEN json_valid(data) THEN data ELSE '{}' END"
+        fields={key:"COALESCE(json_extract("+data+",'$."+key+"'),'')" for key in ['title','company','country_code','location','workplace']}
+        fields.update(exp_min="json_extract("+data+",'$.experience.min')",exp_max="json_extract("+data+",'$.experience.max')",
+                      exp_kind="COALESCE(json_extract("+data+",'$.experience.kind'),'unknown')",
+                      skills="COALESCE((SELECT group_concat(value,' ') FROM json_each("+data+",'$.skills')),'')")
+        for key in ['published_at','valid_through']:
+            fields[key]="json_extract("+data+",'$."+key+"')"
+            fields[key.replace('_at','_ts') if key=='published_at' else 'valid_through_ts']="(julianday(json_extract("+data+",'$."+key+"'))-2440587.5)*86400.0"
+        conn.execute('UPDATE jobs SET '+','.join(key+'='+value for key,value in fields.items()))
+        # Old adapters occasionally mistook company age for required experience.
+        # Recompute the projection with the same title/body parser used at search
+        # time, without changing any original JSON or private account records.
+        from .parsing import job_experience
+        from .matching import company_key
+        after=''
+        while True:
+            rows=conn.execute('SELECT id,data FROM jobs WHERE id>? ORDER BY id LIMIT 250',(after,)).fetchall()
+            if not rows:break
+            updates=[]
+            for row in rows:
+                try:job=json.loads(row['data'])
+                except (ValueError,TypeError):continue
+                if not isinstance(job,dict):continue
+                exp=job_experience(job)
+                updates.append((exp['min'],exp['max'],exp['kind'],company_key(job.get('company','')),row['id']))
+            conn.executemany('UPDATE jobs SET exp_min=?,exp_max=?,exp_kind=?,company_key=? WHERE id=?',updates)
+            after=rows[-1]['id']
+    for name,cols in {'jobs_active_published':'is_active,published_ts','jobs_country_published':'country_code,is_active,published_ts',
+                      'jobs_workplace_published':'workplace,is_active,published_ts','jobs_experience':'is_active,exp_min',
+                      'jobs_company':'company COLLATE NOCASE,is_active,published_ts','jobs_company_key':'company_key,is_active,published_ts'}.items():
+        conn.execute('CREATE INDEX IF NOT EXISTS '+name+' ON jobs('+cols+')')
+    exists=conn.execute("SELECT 1 FROM sqlite_master WHERE name='jobs_fts'").fetchone()
+    try:
+        conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS jobs_fts USING fts5(title,skills,description,tokenize='unicode61 remove_diacritics 2')")
+    except Exception as error:
+        raise RuntimeError('Schema 5 requires SQLite/libSQL FTS5. Use a Turso libSQL database, not the experimental TursoDB engine. Schema readiness was not advanced.') from error
+    if not exists or changed or not prior or prior['value']!='5':
+        conn.execute('DELETE FROM jobs_fts')
+        conn.execute("INSERT INTO jobs_fts(rowid,title,skills,description) SELECT rowid,title,skills,COALESCE(json_extract(CASE WHEN json_valid(data) THEN data ELSE '{}' END,'$.description'),'') FROM jobs")
+    # execute each complete trigger separately: the HTTP driver's script splitter is intentionally simple.
+    revision="INSERT INTO app_meta(key,value) VALUES('catalog_revision','1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1;"
+    for event in ['INSERT','UPDATE','DELETE']:
+        name='jobs_search_'+event.lower()
+        if event=='INSERT':body="INSERT INTO jobs_fts(rowid,title,skills,description) VALUES(new.rowid,new.title,new.skills,COALESCE(json_extract(new.data,'$.description'),''));"
+        elif event=='DELETE':body='DELETE FROM jobs_fts WHERE rowid=old.rowid;'
+        else:body="DELETE FROM jobs_fts WHERE rowid=old.rowid; INSERT INTO jobs_fts(rowid,title,skills,description) VALUES(new.rowid,new.title,new.skills,COALESCE(json_extract(new.data,'$.description'),''));"
+        event_sql='UPDATE OF data,title,skills' if event=='UPDATE' else event
+        conn.execute('CREATE TRIGGER IF NOT EXISTS '+name+' AFTER '+event_sql+' ON jobs BEGIN '+body+revision+' END')
+    conn.execute("INSERT INTO app_meta VALUES('job_projection','5') ON CONFLICT(key) DO UPDATE SET value='5'")
+
+
+def reconcile(source,seen_ids,cycle,*,completeness,fetch_errors=0):
+    """An absence counts once per complete, error-free source cycle. Never delete history."""
+    if completeness!='complete' or fetch_errors:return 0
+    seen=json.dumps(sorted(set(seen_ids)))
+    key='reconciled:'+db.digest(source+'\n'+cycle)
+    with db.connection() as conn:
+        receipt=conn.execute('INSERT INTO app_meta(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING RETURNING key',(key,'complete')).fetchone()
+        if not receipt:return 0
+        conn.execute("UPDATE jobs SET missing_streak=0,is_active=1 WHERE source=? AND id IN (SELECT value FROM json_each(?))",(source,seen))
+        result=conn.execute("UPDATE jobs SET missing_streak=missing_streak+1,is_active=CASE WHEN missing_streak+1>=2 THEN 0 ELSE 1 END WHERE source=? AND is_active=1 AND id NOT IN (SELECT value FROM json_each(?))",(source,seen))
+        return result.rowcount

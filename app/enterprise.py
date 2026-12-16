@@ -242,11 +242,23 @@ async def workday_detail(client,job):
     from .parsing import experience,skills_in
     tenant,cluster,site,base=workday_parts(job['source'])
     response=await client.get(f'{base}/wday/cxs/{tenant}/{site}'+job['detail_path']);response.raise_for_status();data=response.json().get('jobPostingInfo',{})
-    job['description']=plain(data.get('jobDescription',''))[:40000]
+    body=plain(data.get('jobDescription','')).strip()
+    if not body:raise ValueError('Public Workday job description was absent.')
+    if str(data.get('status','')).lower() in {'closed','inactive','expired','archived'} or data.get('isActive') is False:raise ValueError('Employer posting is closed.')
+    posted_path=data.get('jobPostingSiteExternalUrl') or data.get('externalUrl')
+    if posted_path:
+        from .portal_support import safe_url
+        actual=safe_url(posted_path,base)
+        if re.sub(r'^/[a-z]{2}-[A-Z]{2}/','/',urlsplit(actual).path).rstrip('/')!=re.sub(r'^/[a-z]{2}-[A-Z]{2}/','/',urlsplit(job['apply_url']).path).rstrip('/'):raise ValueError('Workday job identity did not match.')
+    job['description']=body[:40000]
     job['published_at']=timestamp(data.get('startDate'))
+    job['date_precision']='day' if re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(data.get('startDate',''))) else 'timestamp' if job['published_at'] else None
     places=[data.get('location','')]+[x.get('location','') if isinstance(x,dict) else str(x) for x in data.get('additionalLocations',[])]
     job['location']=', '.join(dict.fromkeys(x for x in places if x)) or job['location']
     job['valid_through']=timestamp(data.get('endDate'))
+    from .matching import parse_time
+    expiry=parse_time(job.get('valid_through'))
+    if expiry and expiry<datetime.now(timezone.utc):raise ValueError('Employer posting has expired.')
     job['skills']=skills_in(job['description']);job['experience']=experience(job['description']);job['needs_details']=False
     if data.get('remoteType'):job['workplace']={'remote':'remote','hybrid':'hybrid','onsite':'onsite'}.get(str(data['remoteType']).lower(),'unspecified')
     return job

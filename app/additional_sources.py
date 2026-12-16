@@ -60,9 +60,5 @@ async def bofa(client,key,filters):
 
 
 async def bofa_detail(client,job):
- if urlsplit(job['apply_url']).hostname!='careers.bankofamerica.com':raise ValueError('Unexpected employer detail host.')
- r=await client.get(job['apply_url']);r.raise_for_status()
- rows=enterprise.jsonld_jobs(r.text,job['source'],job['company'],job['apply_url'])
- if not rows:raise ValueError('Employer job details unavailable.')
- data=rows[0];job.update({k:v for k,v in data.items() if k not in ['id','source_id','source']});job['needs_details']=False
- return job
+ from .portal_support import detail
+ return await detail(client,job,'https://careers.bankofamerica.com')

@@ -69,7 +69,9 @@ async def fetch(client,source,filters):
         deduped=enterprise.Listings({j['id']:j for j in result}.values(),notices,completeness=completeness,authoritative_total=authoritative_total,pages_completed=pages_completed,truncated=truncated,checkpoint=checkpoint)
         pub_avail=any(bool(j.get('published_at')) for j in deduped) if deduped else None
         has_inline_detail=any(not j.get('needs_details') and j.get('description') for j in deduped) if deduped else False
-        await asyncio.to_thread(employers.record,source,count=len(deduped),completeness=completeness,authoritative_total=authoritative_total,pub_available=pub_avail,identity_verified=True,listing_detail_verified=has_inline_detail,notices=notices)
+        # Inventory owns the cumulative count across queue/page continuations.
+        if not getattr(filters,'inventory',False):
+            await asyncio.to_thread(employers.record,source,count=len(deduped),completeness=completeness,authoritative_total=authoritative_total,pub_available=pub_avail,identity_verified=True,listing_detail_verified=has_inline_detail,notices=notices)
         obj={'jobs':list(deduped),'notices':notices,'completeness':completeness,'authoritative_total':authoritative_total,'pages_completed':pages_completed,'truncated':truncated,'checkpoint':checkpoint}
         payload=zlib.compress(json.dumps(obj,ensure_ascii=False,separators=(',',':')).encode(),3)
         await asyncio.to_thread(db.execute,'INSERT INTO source_snapshots VALUES(?,?,?,?,?,?,?) ON CONFLICT(cache_key) DO UPDATE SET fetched=excluded.fetched,expires=excluded.expires,payload=excluded.payload,error=excluded.error,retry_at=0',(key,source,now,now+TTL,payload,'',0))

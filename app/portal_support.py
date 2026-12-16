@@ -45,37 +45,51 @@ def embedded(html,identity):
     if not isinstance(data,dict):raise ValueError('Unexpected employer listing payload.')
     return data
 
+def validated_posting(job,rows,base):
+    from datetime import datetime,timezone
+    from .matching import parse_time
+    expected=safe_url(job['apply_url'],base);expected_path=urlsplit(expected).path.rstrip('/')
+    expected_id=str(job.get('source_id','')).strip();url_id=expected_id.startswith('https://')
+    candidates=[]
+    for row in rows:
+        identity=str(row.get('_explicit_id') or '').strip()
+        if identity and not url_id and identity!=expected_id:continue
+        if row.get('_explicit_url'):
+            try:actual=safe_url(row['apply_url'],base)
+            except ValueError:continue
+            path=urlsplit(actual).path.rstrip('/')
+            same=path==expected_path or path.startswith(expected_path+'-') or path.startswith(expected_path+'/')
+            if not same and identity!=expected_id:continue
+        elif identity and not url_id:
+            if identity!=expected_id:continue
+        else:
+            title=' '.join(row.get('title','').casefold().split())
+            expected_title=' '.join(job.get('title','').casefold().split())
+            if len(rows)!=1 or not title or not (expected_title==title or expected_title.startswith(title+' ')):continue
+        candidates.append(row)
+    if len(candidates)!=1:raise ValueError('Matching employer job identity was absent or ambiguous.')
+    row=candidates[0]
+    if not row.get('description','').strip():raise ValueError('Matching employer job description was absent.')
+    if row.get('_closed'):raise ValueError('Employer posting is closed or expired.')
+    expiry=parse_time(row.get('valid_through'))
+    if expiry and expiry<datetime.now(timezone.utc):raise ValueError('Employer posting has expired.')
+    return {k:v for k,v in row.items() if k not in ('id','source_id','source','apply_url','_explicit_url','_explicit_id','_closed')}
+
+
 async def detail(client,job,base):
     from datetime import datetime,timezone
     html=await page(client,job['apply_url'],base)
     rows=enterprise.jsonld_jobs(html,job['source'],job['company'],job['apply_url'])
     if rows:
-        expected=urlsplit(job['apply_url']).path.rstrip('/');expected_id=str(job.get('source_id','')).strip();is_url_id=expected_id.startswith('https://')
-        def matches(r):
-            exp_id=str(r.get('_explicit_id') or '').strip()
-            if exp_id and not is_url_id and exp_id!=expected_id:return False
-            if r.get('_explicit_url'):
-                p=urlsplit(r['apply_url']).path.rstrip('/')
-                if p==expected or p.startswith(expected+'-') or p.startswith(expected+'/'):return True
-                if expected_id and not is_url_id:
-                    return exp_id==expected_id or any(seg==expected_id or seg.startswith(expected_id+'-') for seg in p.split('/'))
-                return False
-            if exp_id:return not is_url_id and exp_id==expected_id
-            return len(rows)==1
-        exact=[r for r in rows if matches(r)]
-        row=exact[0] if exact else None
-        if not row or not row.get('description'):raise ValueError('Matching employer job description was absent.')
-        if row.get('_closed'):raise ValueError('Employer posting is closed or expired.')
-        safe_url(row['apply_url'],base)
-        # Keep the actual listing link and requisition identity even if JSON-LD has a numeric identifier object.
-        job.update({k:v for k,v in row.items() if k not in ('id','source_id','source','apply_url','_explicit_url','_explicit_id','_closed')})
+        job.update(validated_posting(job,rows,base))
     else:
         from .parsing import experience,skills_in
         metadata=public_sources.Microdata();metadata.feed(html);body=''.join(metadata.parts).strip()
         if not body:raise ValueError('Public job description was absent.')
-        job.update(description=body[:40000],skills=skills_in(body),experience=experience(body),published_at=public_sources.publication(metadata.meta.get('datePosted')),valid_through=public_sources.publication(metadata.meta.get('validThrough')))
+        job.update(description=body[:40000],skills=skills_in(body),experience=experience(body),published_at=public_sources.publication(metadata.meta.get('datePosted')),date_precision='day' if re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(metadata.meta.get('datePosted',''))) else 'timestamp' if metadata.meta.get('datePosted') else None,valid_through=public_sources.publication(metadata.meta.get('validThrough')))
         location=', '.join(metadata.meta.get(k,'') for k in ('addressLocality','addressRegion','addressCountry') if metadata.meta.get(k))
         if location:job['location']=location
+        if metadata.meta.get('addressCountry'):job['country_code']=metadata.meta['addressCountry'].upper()
     if job.get('valid_through'):
         from .matching import parse_time
         vt=parse_time(job['valid_through'])

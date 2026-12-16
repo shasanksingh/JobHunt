@@ -4,7 +4,7 @@ from datetime import datetime,timezone
 from email.utils import parsedate_to_datetime
 from html import unescape
 from html.parser import HTMLParser
-from urllib.parse import urljoin,urlsplit,quote
+from urllib.parse import urljoin,urlsplit,quote,urlencode
 from xml.etree import ElementTree
 from . import enterprise
 
@@ -64,11 +64,22 @@ async def smart_detail(client,job):
     from .parsing import experience,skills_in
     slug=job['source'].split(':',1)[1]
     response=await client.get(f'https://api.smartrecruiters.com/v1/companies/{slug}/postings/{job["source_id"]}');response.raise_for_status();r=response.json()
+    if str(r.get('id',''))!=str(job['source_id']):raise ValueError('Employer job identifier did not match.')
+    if r.get('visibility','PUBLIC')!='PUBLIC' or r.get('active') is False or str(r.get('status','')).lower() in {'closed','inactive','expired','archived'}:raise ValueError('Employer job is not publicly active.')
+    from .matching import parse_time
+    from datetime import datetime,timezone
+    deadline=r.get('validThrough') or r.get('valid_through')
+    if deadline and parse_time(deadline) and parse_time(deadline)<datetime.now(timezone.utc):raise ValueError('Employer application deadline has passed.')
+    posting=clean_url(r.get('postingUrl'))
+    if r.get('postingUrl'):
+        actual=urlsplit(posting or '');expected=urlsplit(job['apply_url']);identity=str(job['source_id'])
+        parts=actual.path.strip('/').split('/')
+        if actual.hostname!=expected.hostname or len(parts)<2 or not (parts[-1]==identity or parts[-1].startswith(identity+'-')):raise ValueError('Employer posting URL did not match the requisition.')
     sections=r.get('jobAd',{}).get('sections',{})
-    body='\n'.join(plain(v.get('text','')) for v in sections.values() if isinstance(v,dict))
+    body='\n'.join(plain(v.get('text','')) for v in sections.values() if isinstance(v,dict)).strip()
     if not body:raise ValueError('Employer did not return public job details.')
     job['description']=body[:40000];job['skills']=skills_in(body);job['experience']=experience(body);job['needs_details']=False
-    job['apply_url']=clean_url(r.get('postingUrl') or r.get('applyUrl')) or job['apply_url']
+    # Preserve the original public employer URL; an alternate application URL does not establish identity.
     if r.get('releasedDate'):job['published_at']=publication(r['releasedDate'])
     return job
 
@@ -89,35 +100,18 @@ class Microdata(HTMLParser):
 
 
 async def career_detail(client,job):
-    from .sources import plain
-    from .parsing import experience,skills_in
-    base=CAREERS[job['source']][1]
-    if urlsplit(job['apply_url']).hostname!=urlsplit(base).hostname:raise ValueError('Unexpected employer detail host.')
-    response=await client.get(job['apply_url']);response.raise_for_status();html=response.text
-    parsed=enterprise.jsonld_jobs(html,job['source'],job['company'],job['apply_url'])
-    if parsed:
-        data=parsed[0];job.update({k:v for k,v in data.items() if k not in ['id','source_id','source']})
-    else:
-        data=Microdata();data.feed(html);body=''.join(data.parts).strip()
-        if not body:raise ValueError('Public job description not found.')
-        job['description']=body[:40000];job['skills']=skills_in(body);job['experience']=experience(body)
-        job['published_at']=publication(data.meta.get('datePosted'))
-        job['valid_through']=publication(data.meta.get('validThrough'))
-        loc=', '.join(data.meta.get(k,'') for k in ['addressLocality','addressRegion','addressCountry'] if data.meta.get(k))
-        if loc:job['location']=loc
-        if data.meta.get('addressCountry'):job['country_code']=data.meta['addressCountry'].upper()
-    job['needs_details']=False
-    return job
+    from .portal_support import detail
+    return await detail(client,job,CAREERS[job['source']][1])
 
 
 class JobLinks(HTMLParser):
-    def __init__(self):super().__init__();self.links={};self.active=None;self.text=[];self.pages=1;self.next_url=None
+    def __init__(self):super().__init__();self.links={};self.active=None;self.text=[];self.pages=None;self.next_url=None
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if a.get('data-total-pages'):
             try:self.pages=int(a['data-total-pages'])
             except ValueError:pass
-        if tag=='a' and 'next' in a.get('class','').split():self.next_url=a.get('href')
+        if tag in ('a','link') and a.get('href') and ('next' in a.get('rel','').split() or re.search(r'(?:^|[-_\s])next(?:$|[-_\s])',a.get('class',''),re.I) or a.get('aria-label','').lower()=='next'):self.next_url=a['href']
         if tag=='a' and '/job/' in a.get('href','') and '/services/' not in a.get('href',''):
             self.active=a['href'];self.text=[]
     def handle_data(self,text):
@@ -130,31 +124,52 @@ class JobLinks(HTMLParser):
 
 
 async def career_search(client,key,filters):
-    company,base,path=CAREERS[key];term=enterprise.search_term(filters);jobs={};notices=[]
-    # Bounded pagination is explicit; detail pages provide authoritative dates, not index dates.
-    async def page(number,next_url=None):
+    from .portal_support import safe_url
+    company,base,path=CAREERS[key];term=enterprise.search_term(filters);jobs={};notices=[];pages=0
+    inventory=bool(getattr(filters,'inventory',False));resume=getattr(filters,'checkpoint',None) or {} if inventory else {}
+    number=max(0,int(resume.get('next_page',0)));next_url=resume.get('next_url');checkpoint=None
+    visited=list(resume.get('visited',[]))[-64:];previous=resume.get('signature');comp='unknown'
+    for _ in range(5 if inventory else 4):
         if key.startswith('talentbrew:'):
-            url=urljoin(base,unescape(next_url)) if next_url else base+TALENTBREW_SEARCH[key].format(term=quote(term or 'engineer',safe=''));params={}
-            if urlsplit(url).hostname!=urlsplit(base).hostname:raise ValueError('Unexpected pagination host.')
+            url=safe_url(unescape(next_url),base) if next_url else base+(TALENTBREW_SEARCH[key].format(term=quote(term,safe='')) if term else path)
+            params=None
         else:
             url=base+path;params={'q':term,'startrow':number*25}
             if india_scope(filters):params['locationsearch']='India'
-        r=await client.get(url,params=params,timeout=18);r.raise_for_status();p=JobLinks();p.feed(r.text)
-        for href,title in p.links.items():
-            url=urljoin(base,unescape(href))
-            if urlsplit(url).hostname!=urlsplit(base).hostname:continue
-            jobs[url]=enterprise.generic_job(key,company,url,title,'','',url,needs_details=True)
-        return len(p.links),p.next_url
-    first,next_url=await page(0)
-    if first:
+        identity=__import__('hashlib').sha256((url+'?'+urlencode(params or {})).encode()).hexdigest()[:16]
+        if identity in visited:
+            notices.append('Employer pagination repeated a URL; further pages remain unverified.');comp='partial';break
+        try:
+            r=await client.get(url,params=params,timeout=18);r.raise_for_status();parser=JobLinks();parser.feed(r.text)
+        except Exception:
+            if not pages:raise
+            notices.append('A later public career page was unavailable; earlier verified pages are retained.')
+            checkpoint={'next_page':number,'visited':visited,'signature':previous}
+            if key.startswith('talentbrew:'):checkpoint['next_url']=url
+            comp='partial';break
+        pages+=1
+        page_jobs={}
+        for href,title in parser.links.items():
+            try:target=safe_url(unescape(href),base)
+            except ValueError:continue
+            page_jobs[target]=enterprise.generic_job(key,company,target,title,'','',target,needs_details=True)
+        signature=__import__('hashlib').sha256('\n'.join(sorted(page_jobs)).encode()).hexdigest()[:24]
+        if page_jobs and signature==previous:
+            notices.append('Employer pagination repeated the same job page; further pages remain unverified.');comp='partial';break
+        if not page_jobs and not pages>1 and not re.search(r'no (?:jobs|results|openings)|\b0 (?:jobs|results|openings)',r.text,re.I):
+            raise ValueError('Public employer listing markup was absent; zero jobs could not be verified.')
+        jobs.update(page_jobs);visited=(visited+[identity])[-64:];previous=signature
+        number+=1
         if key.startswith('talentbrew:'):
-            for n in range(1,4):
-                if not next_url:break
-                _,next_url=await page(n,next_url)
-        else:
-            async def extra(n):
-                try:await page(n)
-                except Exception:notices.append(f'{company}: one additional page was unavailable; verified pages retained.')
-            await asyncio.gather(*(extra(n) for n in range(1,4)))
-        notices.append(f'{company}: up to four public search pages checked; further pages may exist.')
-    return enterprise.Listings(jobs.values(),notices,completeness='partial' if notices else 'complete',pages_completed=4 if first else 1,truncated=bool(notices))
+            next_url=parser.next_url
+            more=bool(next_url)
+        else:more=bool(page_jobs) and (parser.pages is None or number<parser.pages)
+        if not more:comp='complete';checkpoint=None;break
+        checkpoint={'next_page':number,'visited':visited,'signature':previous}
+        if key.startswith('talentbrew:'):
+            try:checkpoint['next_url']=safe_url(unescape(next_url),base)
+            except ValueError:
+                notices.append('Employer pagination points outside its public host; further pages remain unverified.');checkpoint=None;comp='partial';break
+        comp='partial'
+    if checkpoint:notices.append('Additional public career pages remain; background inventory retains the continuation.')
+    return enterprise.Listings(jobs.values(),notices,completeness=comp,pages_completed=pages,truncated=comp!='complete',checkpoint=checkpoint if inventory else None)

@@ -1,4 +1,20 @@
-# Connector completion — 29 November 2026
+# Current connector and search status — 16 December 2026
+
+Release **20261216.1**, database schema **5**. The registry contains **454 entries**, including **285 active default feeds** and **169 inactive candidates**. Active statuses: **275 verified**, **6 rate-limited**, **3 needing verification**, **1 unavailable**. Recorded crawl completeness: **176 complete**, **57 partial**, **52 unknown**. These are historical registry evidence, not a claim that all feeds were fetched today. Additional database-approved employer connections are deployment-specific.
+
+This release fixes durable queue detail retries, cumulative unique coverage, identity/visibility/expiry checks in older adapters, TalentBrew/SuccessFactors pagination checkpoints, Phenom date precision, Classic Refresh and deleted-agent state. Zoho, Workable, Recruitee, Breezy and Avature participate in round-robin scheduling; Workable and Breezy participate in fast-source scheduling. Missing source-health rows are seeded from historical evidence without replacing runtime telemetry.
+
+Schema 5 adds indexed public job fields and FTS5. Public Classic Search reads the filtered index without login or a blocking HTTP crawl; only personal actions require authentication. Two distinct complete, error-free queue inventories are required to deactivate missing vacancies. Failed/partial/unknown crawls cannot expire jobs. Original job rows and saved/application history remain intact.
+
+No new feed verification or full live inventory was claimed in this code-maintenance pass. Coverage remains bounded by employer access, public feeds, authoritative timestamps and inventory completion. See [DEPLOYMENT.md](DEPLOYMENT.md) for the pending production migration and checks.
+
+Local release validation: **236 pytest tests passed**, **4 Node UI regressions passed**. The local database migrated from schema 3 to 5 with **16,097 public jobs**, all original account/agent/run/match counts preserved, **285** baseline health rows, SQLite integrity `ok` and zero foreign-key errors. Synthetic 16,000-row benchmarks measured approximately 150?160 ms for targeted search and 370 ms for broad browsing on this machine; these are not production latency claims. No live Turso or Vercel changes were performed.
+
+## Historical audits and release notes
+
+The dated records below describe prior snapshots and are retained for audit history; their counts and deployment versions do not override the current summary above.
+
+### Connector completion — 29 November 2026
 
 The interrupted connector expansion is integrated. Candidate employer names are
 kept separately from enabled feeds in `data/source-registry.json`. A candidate
