@@ -148,17 +148,15 @@ def evaluate_job(job,filters,profile,skip_date=False):
             hard=filters.model_copy(deep=True);hard.roles=[]
             okay,why=filter_job(job,hard,profile,skip_date=skip_date)
     if not okay:return None,why
-    # A requested AI role must overlap the actual resume, even when the employer
-    # lists no numeric experience. Manual search without a resume still works.
-    skills=[s for s in profile.get('skills',[]) if s.lower() not in ['ai','genai','generative ai','artificial intelligence']]
-    if filters.compatible_only and skills and not any(has_term(job.get('description',''),s) for s in skills):
-        return None,['No documented technical skill overlap with your resume.']
     senior_scope=bool(re.search(r'\bdirector\b|\bvice president\b|\bchief\b|\bhead of\b|\bexpert\b|\barchitect\b|\blead\b|\bsenior\b|\bprincipal\b|\bstaff\b',job['title'],re.I))
     if filters.compatible_only and profile.get('experience_years',100)<4 and senior_scope and (job['experience']['min'] is None or job['experience']['kind']=='preferred'):
         return None,['Senior leadership or specialist role has no compatible junior experience range; review separately.']
     from .alignment import assess
     alignment,alignment_error=assess(job,filters,profile,related=bool(related))
     if alignment_error:return None,[alignment_error]
+    skills=[s for s in profile.get('skills',[]) if s.lower() not in ['ai','genai','generative ai','artificial intelligence']]
+    if not alignment and filters.compatible_only and skills and not any(has_term(job.get('description',''),s) for s in skills):
+        return None,['No documented technical skill overlap with your resume.']
     score,explanation=rank_job(job,filters,profile,why)
     if alignment:
         explanation['alignment']=alignment

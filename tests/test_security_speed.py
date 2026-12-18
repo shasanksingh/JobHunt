@@ -369,3 +369,34 @@ def test_new_shared_index_jobs_appear_without_repeating_a_past_scan(client,monke
     assert client.get('/api/jobs').json()['total']==0
     a=db.agent(uid);f.locations=['United States'];db.update_agent(a['id'],a['revision'],filters=f.model_dump(mode='json'))
     assert client.get('/api/jobs').json()['total']==0
+
+
+def test_genai_skill_leverage_allows_adjacent_stack_while_ranking_exact_higher():
+    from app.matching import evaluate_job
+    from app.parsing import basic_requirements
+    profile={'experience_years':2.2,'skills':['Python','FastAPI','RAG','LangGraph','AWS']}
+    filters=Filters(roles=['GenAI Engineer'],locations=['India'],lookback_days=1,compatible_only=True,resume_match=True,experience_min=1,experience_max=3)
+    exact=index_job('exact');exact['description']='Requirements: 1-3 years experience. Build RAG pipelines with Python, FastAPI and LangGraph.'
+    adjacent=index_job('adj');adjacent['description']='Requirements: 1-3 years experience. Build production LLM and agentic workflows on AWS Bedrock using LlamaIndex.'
+    wrong_domain=index_job('mkt','Marketing Manager');wrong_domain['description']='Requirements: 1-3 years experience. Build campaigns using AI coding assistants.'
+    r_exact,_=evaluate_job(exact,filters,profile)
+    r_adj,why_adj=evaluate_job(adjacent,filters,profile)
+    assert r_exact and r_adj,why_adj
+    assert r_adj[1]['alignment']['label']=='Aligned role (skill leverage)'
+    assert r_exact[0]>r_adj[0]
+    assert evaluate_job(wrong_domain,filters,profile)[0] is None
+    broader=basic_requirements('broader skills last 24 hours',profile,filters.model_dump(mode='json'))
+    assert broader['resume_match'] is False and broader['lookback_days']==1 and broader['roles']==['GenAI Engineer']
+
+
+def test_schedule_boards_uses_indexed_country_query_and_tolerates_db_errors(monkeypatch):
+    import sqlite3
+    seen=[]
+    def fake_query(sql,args=()):
+        seen.append(sql)
+        if 'FROM jobs' in sql:raise sqlite3.OperationalError('Transient DB timeout')
+        return []
+    monkeypatch.setattr(db,'query',fake_query)
+    cached,live,deferred=service._schedule_boards(['greenhouse:anthropic','ashby:openai'],Filters(locations=['India']))
+    assert not any('json_extract' in s for s in seen)
+    assert len(live)==2 and deferred==[]

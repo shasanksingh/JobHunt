@@ -153,7 +153,7 @@ This release also fixes unpadded base64 BLOB responses from libSQL. The previous
 December 7 coverage correction (`20261207.1`): Zoho root boards now follow the canonical career-site name published in their public page configuration, so summary pages no longer lose job descriptions and publication dates. New verified employer feeds include Hammoq, Innefu Labs, Eton Technologies, Empower, Siemens Healthineers and Siemens, plus verified India-focused Ashby/Zoho boards. The Siemens adapter follows public Avature pagination and checks detail identity before indexing. Newest dated inventory rows are processed first. Related ML roles must match documented ML capabilities and remain separately labelled. An advertised experience target's upper end produces a level-review note; an explicit maximum remains enforced, as does every mandatory minimum. No numeric/date filter is silently widened. Configure `CRON_SECRET` as sensitive, redeploy, and invoke the protected maintenance endpoint to verify actual queue fan-out; feed registration alone does not populate the index.
 
 
-## Current release: schema 5 and indexed public search (20261216.1)
+## Current release: schema 5 and indexed public search (20261218.2)
 
 This section supersedes the historical schema-3/schema-4 release notes above. Do not run migrations in Vercel's build command. Keep the existing database and take a Turso/provider backup first. Pause new searches/cron delivery during the upgrade window; old code requires its old exact schema version, and new code requires schema 5.
 
@@ -170,7 +170,7 @@ Then deploy this source through the existing Git-connected Vercel project or upl
 
 After the production deployment:
 
-1. Confirm `/api/health` returns `20261216.1` and assets use `v=20261216.1`.
+1. Confirm `/api/health` returns `20261218.2` and assets use `v=20261218.2`.
 2. Browse Classic Search while signed out. Change role, location, experience and date filters; Refresh should re-query the public index without creating a personal run. Login is required when saving/tracking or using a resume profile.
 3. Confirm a profile with 2.2 years; the existing agent proposal remains 1?3 years with exact experience compatibility. Check unrelated roles are excluded and unknown dates are not substituted with discovery time.
 4. Sign in and confirm saved/application history and one-agent ownership. Delete a test agent and check its saved-search pill disappears immediately. Use separate test accounts, not production personal data, for destructive checks.

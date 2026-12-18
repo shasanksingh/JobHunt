@@ -58,7 +58,8 @@ def _schedule_boards(keys,filters):
             by_provider.setdefault(prov,[]).append(key)
     regional={}
     if any(p.lower()=='india' for p in filters.locations):
-        regional={r['source']:r['n'] for r in db.query("SELECT source,count(*) AS n FROM jobs WHERE json_extract(data,'$.country_code')='IN' OR lower(json_extract(data,'$.location')) LIKE '%india%' GROUP BY source")}
+        try:regional={r['source']:r['n'] for r in db.query("SELECT source,count(*) AS n FROM jobs WHERE country_code='IN' AND is_active=1 GROUP BY source")}
+        except sqlite3.Error:regional={}
     for prov,items in by_provider.items():
         items.sort(key=lambda k:(-bool(regional.get(k) or 'IN' in sources.MARKETS.get(k,[]) and any(p.lower()=='india' for p in filters.locations)),fetched_by_source.get(k,0)))
     # Round-robin across providers so slow enterprise portals cannot starve fast feeds.
@@ -172,7 +173,10 @@ async def search(agent,run_id,lease_owner=None):
         async with SEARCH_SLOTS:
             search_started=time.monotonic()
             await progress('Searching the recent employer index with your exact date, location and experience filters.')
-            indexed=await asyncio.to_thread(recent_index,filters,keys)
+            try:indexed=await asyncio.to_thread(recent_index,filters,keys)
+            except sqlite3.Error:
+                indexed=[]
+                summary['errors'].append({'source':'index','message':'Recent index lookup timed out; checking employer feeds directly.'})
             detail_cache={}
             for index,row in enumerate(indexed):
                 job=json.loads(row['data'])
@@ -181,7 +185,8 @@ async def search(agent,run_id,lease_owner=None):
                 if matched and index%100==0:await persist();await progress();await asyncio.sleep(0)
             if matched:await persist();await progress(f'{len(matched)} matches from recently verified employer data are available while refresh continues.')
             cached_keys,live_keys,deferred_keys=await asyncio.to_thread(_schedule_boards,keys,filters)
-            detail_blocked={r['job_id'] for r in await asyncio.to_thread(db.query,'SELECT job_id FROM detail_backoff WHERE retry_at>?',(time.time(),))}
+            try:detail_blocked={r['job_id'] for r in await asyncio.to_thread(db.query,'SELECT job_id FROM detail_backoff WHERE retry_at>?',(time.time(),))}
+            except sqlite3.Error:detail_blocked=set()
             for dk,reason in deferred_keys:
                 name=sources.NAMES.get(dk,dk.split(':')[1] if ':' in dk else dk)
                 summary['deferred']+=1;summary['boards_done']+=1

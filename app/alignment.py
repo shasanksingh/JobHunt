@@ -73,17 +73,33 @@ def assess(job,filters,profile,*,related=False):
     if genai_resume and re.search(r'\b(?:data|applied|research) scientist|research engineer',job['title'],re.I) and not job_categories&{'retrieval','agents and chatbots'}:
         if 'model training' not in categories:return None,'Primary work is model training or research rather than your documented LLM application projects.'
     evidence_text=' '.join(sentences)
-    ignored={'Generative AI','AI','Gen AI','GenAI','AWS','Azure','GCP','Git','CI/CD','Docker','Kubernetes','Linux','Bash'}
+    cloud_tools={'AWS','Azure','GCP','Docker','Kubernetes'}
+    ignored={'Generative AI','AI','Gen AI','GenAI','Git','CI/CD','Linux','Bash'}|cloud_tools
     matches=[tool for tool in profile['_alignment_tools'] if tool not in ignored and has_term(evidence_text,tool)]
+    cloud_matches=[tool for tool in profile['_alignment_tools'] if tool in cloud_tools and has_term(evidence_text,tool)]
     shared=(categories&job_categories)&focus
     # A matched task category counts once even when several aliases repeat it.
     supporting=[sentence for sentence in sentences if re.search(ACTION,sentence,re.I) and re.search(r'python|fastapi|\bapis?\b|backend|document.process|\bocr\b|model evaluation',sentence,re.I)]
     strong_specific=((related or not genai_resume) and 'model training' in categories and bool(focused)) or any(re.search(r'\brag\b|retrieval.augmented|chatbot|\bmcp\b|langgraph|vector (?:database|search|store)',d['quote'],re.I) for d in focused)
+    leveraged=False
     if has_resume:
         if not shared:return None,'Role responsibilities do not overlap your documented resume capabilities.'
-        if not matches:return None,'No substantive technical overlap with your resume in the role requirements.'
-        implicit_core=len(shared) if not any(tool in matches for tool in ['RAG','LLM','LangGraph','LangChain','LlamaIndex','MCP']) else 0
-        if len(matches)+implicit_core<2 and len(shared)<2:return None,'Only one technical overlap was found; this role is not among your most aligned matches.'
-        if len(set(d['quote'] for d in focused)|set(supporting))<2 and not strong_specific and len(shared)<2:return None,'Insufficient hands-on task evidence for a strong resume match.'
-    score=min(98,72+5*len(shared)+min(12,2*len(matches))+min(6,2*len(focused)))
-    return {'label':'Strong resume match' if has_resume else 'Relevant AI engineering duties','score':score,'matched_capabilities':sorted(shared or job_categories&focus),'matched_technologies':matches,'job_evidence':focused[:4],'policy':'Concrete role duties and resume overlap; generic AI, company marketing and coding-assistant usage are excluded.'},None
+        if shared&GENAI:
+            # Allow genuine GenAI/AI engineering roles with adjacent tools/frameworks while ranking exact-tool matches higher.
+            effective_matches=matches or cloud_matches
+            implicit_core=len(shared) if not any(tool in matches for tool in ['RAG','LLM','LangGraph','LangChain','LlamaIndex','MCP']) else 0
+            strong_tools=bool(matches) and (len(matches)+implicit_core>=2 or len(shared)>=2) and (len(set(d['quote'] for d in focused)|set(supporting))>=2 or strong_specific or len(shared)>=2)
+            leveraged=not strong_tools
+            matches=effective_matches or matches
+        else:
+            if not matches:return None,'No substantive technical overlap with your resume in the role requirements.'
+            implicit_core=len(shared) if not any(tool in matches for tool in ['RAG','LLM','LangGraph','LangChain','LlamaIndex','MCP']) else 0
+            if len(matches)+implicit_core<2 and len(shared)<2:return None,'Only one technical overlap was found; this role is not among your most aligned matches.'
+            if len(set(d['quote'] for d in focused)|set(supporting))<2 and not strong_specific and len(shared)<2:return None,'Insufficient hands-on task evidence for a strong resume match.'
+    if leveraged:
+        score=min(74,60+4*len(shared)+min(8,2*len(matches))+min(4,2*len(focused)))
+        label='Aligned role (skill leverage)'
+    else:
+        score=min(98,72+5*len(shared)+min(12,2*len(matches))+min(6,2*len(focused)))
+        label='Strong resume match' if has_resume else 'Relevant AI engineering duties'
+    return {'label':label,'score':score,'matched_capabilities':sorted(shared or job_categories&focus),'matched_technologies':matches,'job_evidence':focused[:4],'policy':'Concrete role duties and capability leverage; generic AI, company marketing and coding-assistant usage are excluded.'},None

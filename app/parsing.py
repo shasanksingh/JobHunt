@@ -155,5 +155,6 @@ def basic_requirements(prompt,profile,defaults):
     if re.search(r'all compan|any compan|all employer',text):out['companies']=[];out['source_scope']='all';out['discover_companies']=True
     if re.search(r'(?:include|show) (?:jobs with )?(?:unknown|unverified|missing) dates',text):out['include_unknown_date']=True
     if re.search(r'(?:exclude|hide) (?:jobs with )?(?:unknown|unverified|missing) dates',text):out['include_unknown_date']=False
+    if re.search(r'any skills?|broader skills?|skill leverage|ignore (?:my )?skills?|don.?t (?:limit|filter|restrict) (?:by |to )?(?:my )?(?:exact )?skills?',text):out['resume_match']=False
     out['preferred_skills']=skills_in(prompt) or out.get('preferred_skills') or profile.get('skills',[])[:8]
     return out
