@@ -94,6 +94,18 @@ def migrate(conn):
         try:state=json.loads(checkpoint['value']) if checkpoint else {}
         except (ValueError,TypeError):state={}
         if not isinstance(state,dict):state={}
+        if exists and not changed and not checkpoint:
+            # A timed-out full INSERT can finish on the server. Adopt it only
+            # after exact public-content comparison, never on row count alone.
+            counts=conn.execute('SELECT (SELECT COUNT(*) FROM jobs) AS jobs,(SELECT COUNT(*) FROM jobs_fts_content) AS content').fetchone()
+            if counts['jobs']==counts['content']:
+                mismatch=conn.execute("""SELECT 1 FROM jobs AS j LEFT JOIN jobs_fts_content AS f ON f.id=j.rowid
+                    WHERE f.id IS NULL OR f.c0 IS NOT j.title OR f.c1 IS NOT j.skills
+                    OR f.c2 IS NOT COALESCE(json_extract(CASE WHEN json_valid(j.data) THEN j.data ELSE '{}' END,'$.description'),'')
+                    LIMIT 1""").fetchone()
+                if not mismatch:
+                    last=conn.execute('SELECT COALESCE(MAX(rowid),0) AS last FROM jobs').fetchone()['last']
+                    state={'version':5,'after':last}
         if not exists or changed or state.get('version')!=5 or type(state.get('after')) is not int:
             conn.execute('DELETE FROM jobs_fts')
             first=conn.execute('SELECT COALESCE(MIN(rowid),0)-1 AS before_first FROM jobs').fetchone()['before_first']

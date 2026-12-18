@@ -79,7 +79,9 @@ def main():
             count=db.query('SELECT count(*) AS n FROM '+table)[0]['n']
             print(table+': '+str(count)+' rows')
         total=db.query('SELECT count(*) AS n FROM jobs')[0]['n']
-        indexed=db.query('SELECT count(*) AS n FROM jobs_fts')[0]['n']
+        # FTS virtual-table COUNT scans document bodies; its compact docsize
+        # table has one row per indexed document with this default FTS5 schema.
+        indexed=db.query('SELECT count(*) AS n FROM jobs_fts_docsize')[0]['n']
         if indexed!=total:raise RuntimeError('Full-text index count differs from public job rows; do not deploy until repaired.')
         if db.query('PRAGMA foreign_key_check'):raise RuntimeError('Database has foreign-key integrity errors; keep the backup and investigate.')
         # FTS integrity-check verifies postings and shadow-index consistency.

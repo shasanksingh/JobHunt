@@ -96,3 +96,26 @@ def test_fts_population_resumes_without_duplicate_terms(tmp_path,monkeypatch,fai
     raw.execute("INSERT INTO jobs_fts(jobs_fts) VALUES('integrity-check')")
     assert not raw.execute("SELECT 1 FROM app_meta WHERE key IN ('job_fts_backfill_v5','job_projection_backfill_v5')").fetchone()
     raw.close()
+
+
+@pytest.mark.parametrize('stale',[False,True])
+def test_completed_fts_after_lost_response_is_reused_only_if_exact(tmp_path,stale):
+    raw=sqlite3.connect(tmp_path/'completed.sqlite',isolation_level=None)
+    raw.row_factory=sqlite3.Row
+    raw.executescript("CREATE TABLE app_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL); CREATE TABLE jobs(id TEXT PRIMARY KEY,data TEXT NOT NULL);")
+    job={'title':'AI Engineer','company':'Example','description':'Requires 2 years of experience with Python and RAG.'}
+    raw.execute('INSERT INTO jobs VALUES(?,?)',('one',json.dumps(job)))
+    job_index.migrate(raw)
+    raw.execute("DELETE FROM app_meta WHERE key='job_projection'")
+    raw.execute("INSERT INTO app_meta VALUES('job_projection_backfill_v5',?)",(json.dumps({'version':5,'after':'one'}),))
+    if stale:raw.execute("INSERT OR REPLACE INTO jobs_fts(rowid,title,skills,description) VALUES(1,'Wrong title','','Old text')")
+    statements=[]
+    class Observed:
+        def execute(self,sql,args=()):
+            statements.append(sql)
+            return raw.execute(sql,args)
+    job_index.migrate(Observed())
+    assert ('DELETE FROM jobs_fts' in statements)==stale
+    assert raw.execute("SELECT count(*) FROM jobs_fts WHERE jobs_fts MATCH 'RAG'").fetchone()[0]==1
+    raw.execute("INSERT INTO jobs_fts(jobs_fts) VALUES('integrity-check')")
+    raw.close()
