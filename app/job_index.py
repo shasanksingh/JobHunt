@@ -27,13 +27,23 @@ def migrate(conn):
         for key in ['published_at','valid_through']:
             fields[key]="json_extract("+data+",'$."+key+"')"
             fields[key.replace('_at','_ts') if key=='published_at' else 'valid_through_ts']="(julianday(json_extract("+data+",'$."+key+"'))-2440587.5)*86400.0"
-        conn.execute('UPDATE jobs SET '+','.join(key+'='+value for key,value in fields.items()))
+        checkpoint_key='job_projection_backfill_v5'
+        checkpoint=conn.execute('SELECT value FROM app_meta WHERE key=?',(checkpoint_key,)).fetchone()
+        try:state=json.loads(checkpoint['value']) if checkpoint else {}
+        except (ValueError,TypeError):state={}
+        if not isinstance(state,dict):state={}
+        resumable=not changed and state.get('version')==5 and isinstance(state.get('after'),str)
+        if not resumable:
+            conn.execute('UPDATE jobs SET '+','.join(key+'='+value for key,value in fields.items()))
+            state={'version':5,'after':''}
+            conn.execute('INSERT INTO app_meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+                         (checkpoint_key,json.dumps(state)))
         # Old adapters occasionally mistook company age for required experience.
         # Recompute the projection with the same title/body parser used at search
         # time, without changing any original JSON or private account records.
         from .parsing import job_experience
         from .matching import company_key
-        after=''
+        after=state['after']
         while True:
             rows=conn.execute('SELECT id,data FROM jobs WHERE id>? ORDER BY id LIMIT 250',(after,)).fetchall()
             if not rows:break
@@ -44,8 +54,23 @@ def migrate(conn):
                 if not isinstance(job,dict):continue
                 exp=job_experience(job)
                 updates.append((exp['min'],exp['max'],exp['kind'],company_key(job.get('company','')),row['id']))
-            conn.executemany('UPDATE jobs SET exp_min=?,exp_max=?,exp_kind=?,company_key=? WHERE id=?',updates)
+            # One atomic SQL statement per page, rather than one durable
+            # remote commit per vacancy. The checkpoint advances only after
+            # success; an ambiguous response safely replays the same page.
+            if updates:
+                conn.execute('''WITH projection AS (
+                    SELECT json_extract(value,'$[0]') AS exp_min,
+                           json_extract(value,'$[1]') AS exp_max,
+                           json_extract(value,'$[2]') AS exp_kind,
+                           json_extract(value,'$[3]') AS company_key,
+                           json_extract(value,'$[4]') AS id
+                    FROM json_each(?)
+                ) UPDATE jobs SET exp_min=projection.exp_min,exp_max=projection.exp_max,
+                    exp_kind=projection.exp_kind,company_key=projection.company_key
+                    FROM projection WHERE jobs.id=projection.id''',(json.dumps(updates),))
             after=rows[-1]['id']
+            conn.execute('INSERT INTO app_meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+                         (checkpoint_key,json.dumps({'version':5,'after':after})))
     for name,cols in {'jobs_active_published':'is_active,published_ts','jobs_country_published':'country_code,is_active,published_ts',
                       'jobs_workplace_published':'workplace,is_active,published_ts','jobs_experience':'is_active,exp_min',
                       'jobs_company':'company COLLATE NOCASE,is_active,published_ts','jobs_company_key':'company_key,is_active,published_ts'}.items():
@@ -68,6 +93,7 @@ def migrate(conn):
         event_sql='UPDATE OF data,title,skills' if event=='UPDATE' else event
         conn.execute('CREATE TRIGGER IF NOT EXISTS '+name+' AFTER '+event_sql+' ON jobs BEGIN '+body+revision+' END')
     conn.execute("INSERT INTO app_meta VALUES('job_projection','5') ON CONFLICT(key) DO UPDATE SET value='5'")
+    conn.execute("DELETE FROM app_meta WHERE key='job_projection_backfill_v5'")
 
 
 def reconcile(source,seen_ids,cycle,*,completeness,fetch_errors=0):

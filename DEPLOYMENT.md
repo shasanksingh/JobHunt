@@ -197,3 +197,10 @@ Run these commands locally, not in the Vercel build command:
 `doctor` performs a read-only connection/authentication check and reads only the schema marker. It does not establish write permission or schema integrity. HTTP 401 indicates rejected authentication; 403 indicates denied access; 404 indicates an incorrect or unsupported endpoint; 429 indicates rate limiting. Connection errors and timeouts are reported separately. Error output never includes tokens, response bodies, SQL parameters or private database rows. Do not paste your environment file into chat.
 
 Maintenance defaults to a 120-second read timeout per request; connection establishment remains capped at 15 seconds. Normal application requests retain their 15-second default. A timed-out write is not automatically retried because it may have reached the server. Once connectivity is restored, run the idempotent schema `init` and then `verify`; do not replace the live database or assume that an interrupted migration made no changes.
+
+
+### Large-database schema-5 migrations
+
+The schema-5 experience/company backfill uses one atomic SQL update per 250 public jobs, instead of a separate remote write per job. It records a versioned checkpoint after each completed page. If a request fails, rerunning `init` resumes from that checkpoint; a page whose response was lost can be safely repeated. Schema readiness advances only after index construction. Original job JSON and account data are preserved.
+
+A successful Vercel build does not prove database readiness. If runtime logs say `Database schema needs updating to version 5`, run `doctor`, then `init`, then `verify` against the production database before deploying. Capture aggregate counts and a recovery timestamp first. Turso documents automatic point-in-time recovery; use the provider recovery mechanism rather than exporting private records unnecessarily: https://docs.turso.tech/features/point-in-time-recovery .
