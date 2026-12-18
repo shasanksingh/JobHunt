@@ -89,8 +89,30 @@ def migrate(conn):
     except Exception as error:
         raise RuntimeError('Schema 5 requires SQLite/libSQL FTS5. Use a Turso libSQL database, not the experimental TursoDB engine. Schema readiness was not advanced.') from error
     if not exists or changed or not prior or prior['value']!='5':
-        conn.execute('DELETE FROM jobs_fts')
-        conn.execute("INSERT INTO jobs_fts(rowid,title,skills,description) SELECT rowid,title,skills,COALESCE(json_extract(CASE WHEN json_valid(data) THEN data ELSE '{}' END,'$.description'),'') FROM jobs")
+        fts_key='job_fts_backfill_v5'
+        checkpoint=conn.execute('SELECT value FROM app_meta WHERE key=?',(fts_key,)).fetchone()
+        try:state=json.loads(checkpoint['value']) if checkpoint else {}
+        except (ValueError,TypeError):state={}
+        if not isinstance(state,dict):state={}
+        if not exists or changed or state.get('version')!=5 or type(state.get('after')) is not int:
+            conn.execute('DELETE FROM jobs_fts')
+            first=conn.execute('SELECT COALESCE(MIN(rowid),0)-1 AS before_first FROM jobs').fetchone()['before_first']
+            state={'version':5,'after':first}
+            conn.execute('INSERT INTO app_meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+                         (fts_key,json.dumps(state)))
+        after=state['after']
+        while True:
+            end=conn.execute('SELECT MAX(rowid) AS last FROM (SELECT rowid FROM jobs WHERE rowid>? ORDER BY rowid LIMIT ?)',
+                             (after,BACKFILL_PAGE_SIZE)).fetchone()['last']
+            if end is None:break
+            # FTS5 REPLACE makes a lost checkpoint safe to replay. Keep the
+            # descriptions inside the database rather than downloading them.
+            conn.execute("""INSERT OR REPLACE INTO jobs_fts(rowid,title,skills,description)
+                SELECT rowid,title,skills,COALESCE(json_extract(CASE WHEN json_valid(data) THEN data ELSE '{}' END,'$.description'),'')
+                FROM jobs WHERE rowid>? AND rowid<=?""",(after,end))
+            after=end
+            conn.execute('INSERT INTO app_meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+                         (fts_key,json.dumps({'version':5,'after':after})))
     # execute each complete trigger separately: the HTTP driver's script splitter is intentionally simple.
     revision="INSERT INTO app_meta(key,value) VALUES('catalog_revision','1') ON CONFLICT(key) DO UPDATE SET value=CAST(value AS INTEGER)+1;"
     for event in ['INSERT','UPDATE','DELETE']:
@@ -101,7 +123,7 @@ def migrate(conn):
         event_sql='UPDATE OF data,title,skills' if event=='UPDATE' else event
         conn.execute('CREATE TRIGGER IF NOT EXISTS '+name+' AFTER '+event_sql+' ON jobs BEGIN '+body+revision+' END')
     conn.execute("INSERT INTO app_meta VALUES('job_projection','5') ON CONFLICT(key) DO UPDATE SET value='5'")
-    conn.execute("DELETE FROM app_meta WHERE key='job_projection_backfill_v5'")
+    conn.execute("DELETE FROM app_meta WHERE key IN ('job_projection_backfill_v5','job_fts_backfill_v5')")
 
 
 def reconcile(source,seen_ids,cycle,*,completeness,fetch_errors=0):

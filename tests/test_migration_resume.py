@@ -57,3 +57,42 @@ def test_backfill_resumes_without_resetting_completed_projection(tmp_path,monkey
     assert not raw.execute("SELECT 1 FROM app_meta WHERE key='job_projection_backfill_v5'").fetchone()
     assert raw.execute("SELECT value FROM app_meta WHERE key='job_projection'").fetchone()[0]=='5'
     raw.close()
+
+
+@pytest.mark.parametrize('failure',['next_page','checkpoint'])
+def test_fts_population_resumes_without_duplicate_terms(tmp_path,monkeypatch,failure):
+    monkeypatch.setattr(job_index,'BACKFILL_PAGE_SIZE',250)
+    raw=sqlite3.connect(tmp_path/'fts-resume.sqlite',isolation_level=None)
+    raw.row_factory=sqlite3.Row
+    raw.executescript("CREATE TABLE app_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL); CREATE TABLE jobs(id TEXT PRIMARY KEY,data TEXT NOT NULL);")
+    for n in range(600):
+        raw.execute('INSERT INTO jobs VALUES(?,?)',(f'{n:04d}',json.dumps({'title':'AI Engineer','company':'Example','description':'Requires 2 years of experience with Python and RAG.'})))
+    class Interrupted:
+        batches=0
+        failed=False
+        def execute(self,sql,args=()):
+            if sql.startswith('INSERT OR REPLACE INTO jobs_fts'):
+                self.batches+=1
+                if failure=='next_page' and self.batches==2 and not self.failed:
+                    self.failed=True
+                    raise sqlite3.OperationalError('Synthetic FTS interruption')
+            if failure=='checkpoint' and self.batches==1 and args and args[0]=='job_fts_backfill_v5' and sql.startswith('INSERT') and not self.failed:
+                self.failed=True
+                raise sqlite3.OperationalError('Synthetic FTS checkpoint interruption')
+            return raw.execute(sql,args)
+    with pytest.raises(sqlite3.OperationalError,match='Synthetic FTS'):
+        job_index.migrate(Interrupted())
+    assert raw.execute('SELECT count(*) FROM jobs_fts').fetchone()[0]==250
+    assert not raw.execute("SELECT 1 FROM app_meta WHERE key='job_projection'").fetchone()
+    statements=[]
+    class Resuming:
+        def execute(self,sql,args=()):
+            statements.append(sql)
+            return raw.execute(sql,args)
+    job_index.migrate(Resuming())
+    assert 'DELETE FROM jobs_fts' not in statements
+    assert sum(sql.startswith('INSERT OR REPLACE INTO jobs_fts') for sql in statements)==(2 if failure=='next_page' else 3)
+    assert raw.execute("SELECT count(*) FROM jobs_fts WHERE jobs_fts MATCH 'RAG'").fetchone()[0]==600
+    raw.execute("INSERT INTO jobs_fts(jobs_fts) VALUES('integrity-check')")
+    assert not raw.execute("SELECT 1 FROM app_meta WHERE key IN ('job_fts_backfill_v5','job_projection_backfill_v5')").fetchone()
+    raw.close()
