@@ -7,6 +7,7 @@ from app import job_index,parsing
 
 @pytest.mark.parametrize('failure',['next_page','checkpoint'])
 def test_backfill_resumes_without_resetting_completed_projection(tmp_path,monkeypatch,failure):
+    monkeypatch.setattr(job_index,'BACKFILL_PAGE_SIZE',250)
     raw=sqlite3.connect(tmp_path/'resume.sqlite',isolation_level=None)
     raw.row_factory=sqlite3.Row
     raw.executescript("CREATE TABLE app_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL); CREATE TABLE jobs(id TEXT PRIMARY KEY,data TEXT NOT NULL);")

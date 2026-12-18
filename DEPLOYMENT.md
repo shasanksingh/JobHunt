@@ -201,6 +201,6 @@ Maintenance defaults to a 120-second read timeout per request; connection establ
 
 ### Large-database schema-5 migrations
 
-The schema-5 experience/company backfill uses one atomic SQL update per 250 public jobs, instead of a separate remote write per job. It records a versioned checkpoint after each completed page. If a request fails, rerunning `init` resumes from that checkpoint; a page whose response was lost can be safely repeated. Schema readiness advances only after index construction. Original job JSON and account data are preserved.
+The schema-5 experience/company backfill uses one atomic SQL update per 1,000 public jobs (transferring only title, company and description), instead of a separate remote write per job. It records a versioned checkpoint after each completed page. If a request fails, rerunning `init` resumes from that checkpoint; a page whose response was lost can be safely repeated. Schema readiness advances only after index construction. Original job JSON and account data are preserved.
 
 A successful Vercel build does not prove database readiness. If runtime logs say `Database schema needs updating to version 5`, run `doctor`, then `init`, then `verify` against the production database before deploying. Capture aggregate counts and a recovery timestamp first. Turso documents automatic point-in-time recovery; use the provider recovery mechanism rather than exporting private records unnecessarily: https://docs.turso.tech/features/point-in-time-recovery .

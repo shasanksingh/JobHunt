@@ -2,6 +2,8 @@
 import json
 from . import db
 
+BACKFILL_PAGE_SIZE=1000
+
 COLUMNS={
  'title':"TEXT NOT NULL DEFAULT ''",'company':"TEXT NOT NULL DEFAULT ''",
  'company_key':"TEXT NOT NULL DEFAULT ''",'country_code':"TEXT NOT NULL DEFAULT ''",'location':"TEXT NOT NULL DEFAULT ''",
@@ -45,7 +47,13 @@ def migrate(conn):
         from .matching import company_key
         after=state['after']
         while True:
-            rows=conn.execute('SELECT id,data FROM jobs WHERE id>? ORDER BY id LIMIT 250',(after,)).fetchall()
+            # Transfer only the public fields required by the parser, not the
+            # complete connector payload. Larger bounded pages reduce WAN round trips.
+            rows=conn.execute("""SELECT id,json_object(
+                'title',COALESCE(json_extract(CASE WHEN json_valid(data) THEN data ELSE '{}' END,'$.title'),''),
+                'company',COALESCE(json_extract(CASE WHEN json_valid(data) THEN data ELSE '{}' END,'$.company'),''),
+                'description',COALESCE(json_extract(CASE WHEN json_valid(data) THEN data ELSE '{}' END,'$.description'),'')) AS data
+                FROM jobs WHERE id>? ORDER BY id LIMIT ?""",(after,BACKFILL_PAGE_SIZE)).fetchall()
             if not rows:break
             updates=[]
             for row in rows:
