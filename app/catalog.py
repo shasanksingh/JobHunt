@@ -1,8 +1,9 @@
 """Search the public index only. This path never calls a job portal or starts a run."""
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime,timedelta,timezone,time as day_time
 import json,re
-from . import db
-from .matching import ROLE_ALIASES,LOCATION_ALIASES,canonical_role,evaluate_job,company_key
+from . import db,runtime
+from .matching import ROLE_ALIASES,LOCATION_ALIASES,canonical_role,role_matches,plausible_title,evaluate_job,company_key
 from .models import Filters
 from .result_views import company_page
 
@@ -23,7 +24,7 @@ def text_query(filters):
 
 
 def candidate_sql(filters,now):
-    where=['j.is_active=1','(j.valid_through_ts IS NULL OR j.valid_through_ts>=?)'];args=[now.timestamp()]
+    where=['j.is_active=1','j.has_detail=1','(j.valid_through_ts IS NULL OR j.valid_through_ts>=?)'];args=[now.timestamp()]
     if filters.date_mode=='days':start=now-timedelta(days=filters.lookback_days);end=now
     else:
         zone=timezone(timedelta(minutes=-filters.timezone_offset))
@@ -41,7 +42,7 @@ def candidate_sql(filters,now):
     if filters.locations:
         clauses=[]
         for place in filters.locations:
-            if place.lower()=='india':clauses.append("upper(j.country_code) IN ('IN','IND')")
+            if place.lower()=='india':clauses.append("j.country_code IN ('IN','IND','in','ind')")
             for variant in LOCATION_ALIASES.get(place.lower(),[place]):
                 clauses.append("lower(j.location) LIKE ? ESCAPE '\\'")
                 args.append('%'+variant.lower().replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%')
@@ -60,18 +61,59 @@ def candidate_sql(filters,now):
     return ' AND '.join(where),tuple(args)
 
 
-def candidate_rows(filters,now):
+def _metadata_passes(row,filters,profile=None):
+    company=row.get('company') or ''
+    if filters.companies and not any(company_key(c) in company_key(company) for c in filters.companies):return False
+    if any(company_key(c) in company_key(company) for c in filters.excluded_companies):return False
+    if filters.locations:
+        variants=[value.lower() for place in filters.locations for value in LOCATION_ALIASES.get(place.lower(),[place])]
+        loc=row.get('location') or ''
+        cc=(row.get('country_code') or '').upper()
+        if not (cc in ('IN','IND') and any(x.lower()=='india' for x in filters.locations)) and not any(re.search(r'(?<!\w)'+re.escape(place)+r'(?!\w)',loc,re.I) for place in variants):
+            return False
+    title=row.get('title') or ''
+    if filters.roles:
+        ai_requested=any(canonical_role(r) in ('ai engineer','genai engineer') for r in filters.roles)
+        if ai_requested:
+            if re.search(r'product manager|marketing manager|sales manager|account manager|recruit|business development',title,re.I):return False
+            if not filters.include_related and any(canonical_role(r)=='genai engineer' for r in filters.roles) and re.search(r'\bqa\b|quality assurance|information security|cyber.?security|security engineer',title,re.I):return False
+            if not plausible_title({'title':title,'description':''},filters.roles):return False
+        elif not role_matches({'title':title,'description':''},filters.roles):
+            return False
+    if filters.compatible_only and profile and profile.get('experience_years') is not None:
+        exp_min=row.get('exp_min');exp_kind=row.get('exp_kind') or 'unknown'
+        if exp_min is not None and exp_kind!='preferred' and profile['experience_years']<exp_min:return False
+        if profile['experience_years']<4 and (exp_min is None or exp_kind=='preferred') and re.search(r'\bdirector\b|\bvice president\b|\bchief\b|\bhead of\b|\bexpert\b|\barchitect\b|\blead\b|\bsenior\b|\bprincipal\b|\bstaff\b',title,re.I):return False
+    return True
+
+
+def candidate_rows(filters,now,*,extra_where='',extra_args=(),profile=None):
     where,args=candidate_sql(filters,now)
-    return db.query('SELECT j.data,j.last_seen,j.is_active FROM jobs j WHERE '+where,args)
+    if extra_where:where+=' AND '+extra_where;args+=tuple(extra_args)
+    meta=db.query('SELECT j.id,j.title,j.company,j.country_code,j.location,j.exp_min,j.exp_kind,j.last_seen,j.is_active FROM job_cards j WHERE '+where,args)
+    ids=[row['id'] for row in meta if _metadata_passes(row,filters,profile)]
+    if not ids:return []
+    chunks=[ids[i:i+500] for i in range(0,len(ids),500)]
+    fetch_sql="""SELECT CASE WHEN length(COALESCE(json_extract(j.data,'$.description'),''))>30000
+                THEN json_set(j.data,'$.description',substr(json_extract(j.data,'$.description'),1,30000))
+                ELSE j.data END AS data,j.last_seen,j.is_active
+               FROM jobs j WHERE j.id IN (SELECT value FROM json_each(?))"""
+    if len(chunks)>1 and runtime.database_backend()=='turso':
+        with ThreadPoolExecutor(max_workers=min(4,len(chunks))) as pool:
+            rows=[row for part in pool.map(lambda c:db.query(fetch_sql,(json.dumps(c),)),chunks) for row in part]
+        return rows
+    rows=[]
+    for chunk in chunks:
+        rows.extend(db.query(fetch_sql,(json.dumps(chunk),)))
+    return rows
 
 
 def structured_page(filters,page,sort,group,statuses,now):
     """SQL pagination for broad anonymous browsing; no catalog-wide JSON transfer."""
     where,args=candidate_sql(filters,now)
-    where+=" AND length(COALESCE(json_extract(j.data,'$.description'),''))>0 AND COALESCE(json_extract(j.data,'$.needs_details'),0)=0"
     hidden=[identity for identity,status in statuses.items() if status=='hidden']
     if hidden:where+=' AND j.id NOT IN (SELECT value FROM json_each(?))';args+= (json.dumps(hidden),)
-    cte="WITH eligible AS (SELECT j.id,j.company_key,j.published_ts,j.exp_min,row_number() OVER(PARTITION BY json_extract(j.data,'$.apply_url') ORDER BY j.published_ts DESC,j.id) duplicate FROM jobs j WHERE "+where+") "
+    cte="WITH eligible AS (SELECT j.id,j.company_key,j.published_ts,j.exp_min,row_number() OVER(PARTITION BY CASE WHEN j.apply_url<>'' THEN j.apply_url ELSE j.id END ORDER BY j.published_ts DESC,j.id) duplicate FROM job_cards j WHERE "+where+") "
     totals=db.query(cte+'SELECT count(*) total,count(DISTINCT company_key) companies FROM eligible WHERE duplicate=1',args)[0]
     counts={'exact':totals['total'],'related':0}
     if group=='related':return {'jobs':[],'total':0,'companies':0,'total_pages':0,'page':page,'total_all':totals['total'],'match_counts':counts}
@@ -79,11 +121,13 @@ def structured_page(filters,page,sort,group,statuses,now):
     companies=db.query(cte+'SELECT company_key FROM eligible WHERE duplicate=1 GROUP BY company_key ORDER BY '+order+' LIMIT 18 OFFSET ?',(*args,(page-1)*18))
     keys=[row['company_key'] for row in companies];jobs=[]
     if keys:
-        # Trim only public card descriptions; full text remains available on demand.
-        rows=db.query(cte+"SELECT json_set(j.data,'$.description',substr(json_extract(j.data,'$.description'),1,1200),'$.description_truncated',length(json_extract(j.data,'$.description'))>1200) data,j.last_seen,e.company_key AS ckey FROM jobs j JOIN eligible e ON e.id=j.id WHERE e.duplicate=1 AND e.company_key IN ("+','.join('?' for _ in keys)+") ORDER BY j.published_ts DESC,j.id",(*args,*keys))
+        # Trim card descriptions and cap per-company deck payload; full list remains indexed.
+        rows=db.query(cte+",picked AS (SELECT e.id,e.company_key,row_number() OVER(PARTITION BY e.company_key ORDER BY e.published_ts DESC,e.id) deck_pos FROM eligible e WHERE e.duplicate=1 AND e.company_key IN ("+','.join('?' for _ in keys)+")) SELECT json_set(j.data,'$.description',substr(json_extract(j.data,'$.description'),1,1200),'$.description_truncated',length(json_extract(j.data,'$.description'))>1200) data,j.last_seen,p.company_key AS ckey FROM picked p JOIN jobs j ON j.id=p.id WHERE p.deck_pos<=25 ORDER BY j.published_ts DESC,j.id",(*args,*keys))
         by_company={key:[] for key in keys}
         for row in rows:
-            job=json.loads(row['data']);job.update(status=statuses.get(job['id'],'new'),last_seen=row['last_seen'],is_active=True,match_group='exact')
+            job=json.loads(row['data'])
+            if job.get('needs_details') or not job.get('description'):continue
+            job.update(status=statuses.get(job['id'],'new'),last_seen=row['last_seen'],is_active=True,match_group='exact')
             by_company.setdefault(row['ckey'],[]).append(job)
         jobs=[job for key in keys for job in by_company[key]]
     return {**totals,'jobs':jobs,'page':page,'total_pages':(totals['companies']+17)//18,'total_all':totals['total'],'match_counts':counts}
@@ -95,7 +139,7 @@ def search(filters,page=1,sort='fit',group='all',profile=None,statuses=None):
     if not (filters.roles or filters.locations or filters.required_skills or filters.preferred_skills or filters.companies or filters.excluded_companies or profile):
         data=structured_page(filters,page,sort,group,statuses,now)
         return {**data,'cached':True,'indexed':True,'result_schema':3,'scope_counts':{'current':data['total'],'earlier':0},'filters':filters.model_dump(mode='json')}
-    for row in candidate_rows(filters,now):
+    for row in candidate_rows(filters,now,profile=profile):
         job=json.loads(row['data'])
         if job.get('needs_details') or not job.get('description'):continue
         job['is_active']=bool(row['is_active'])

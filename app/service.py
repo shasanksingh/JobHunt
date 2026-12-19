@@ -84,16 +84,16 @@ def selected_sources(filters):
     return keys
 
 
-def recent_index(filters,keys):
+def recent_index(filters,keys,profile=None):
     """Seed agent matches from the same active, strictly filtered public index."""
     if not keys:return []
-    from .catalog import candidate_sql
-    where,args=candidate_sql(filters,datetime.now(timezone.utc))
+    from .catalog import candidate_rows
     # A failed refresh must not hide an otherwise eligible active vacancy merely
     # because its last verification is older than 24h. Two complete misses own
     # deactivation; employer publication dates still enforce the selected window.
-    where+=' AND j.source IN (SELECT value FROM json_each(?))'
-    return db.query('SELECT j.data,j.last_seen FROM jobs j WHERE '+where,(*args,db.encode(keys)))
+    return candidate_rows(filters,datetime.now(timezone.utc),
+                          extra_where='j.source IN (SELECT value FROM json_each(?))',
+                          extra_args=(db.encode(keys),),profile=profile)
 
 
 def write_matches(agent_id,run_id,rows,lease_owner=None):
@@ -108,7 +108,7 @@ def seed_index(agent,run_id):
     """Expose strict index matches before queue startup, without waiting for employer scans."""
     filters=Filters.model_validate(agent['filters']);profile=candidate_profile(agent['profile'],agent.get('resume_text',''))
     matches={}
-    for row in recent_index(filters,selected_sources(filters)):
+    for row in recent_index(filters,selected_sources(filters),profile=profile):
         job=json.loads(row['data'])
         if job.get('needs_details') or not job.get('description'):continue
         result,_=evaluate_job(job,filters,profile)

@@ -49,6 +49,7 @@ def check_schema():
         query('SELECT 1 FROM account_recovery LIMIT 1')
         query('SELECT 1 FROM password_events LIMIT 1')
         query('SELECT title,country_code,published_ts,is_active,missing_streak,company_key,valid_through_ts,exp_min,exp_max,exp_kind,location,workplace FROM jobs LIMIT 1')
+        query('SELECT rowid,apply_url,has_detail FROM job_cards LIMIT 1')
         query('SELECT rowid FROM jobs_fts LIMIT 1')
     except TursoRequestError:
         raise

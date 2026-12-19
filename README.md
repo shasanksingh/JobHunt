@@ -198,9 +198,9 @@ The production maintenance cron fans out to `jobhunt-inventory` queue deliveries
 Both search modes read newly indexed vacancies as well as earlier personal matches. Date, location, experience, source selections, hidden jobs and resume relevance still apply. Classic Search exposes technical resume matching separately from experience compatibility. No claim of complete internet-wide coverage is made; incomplete, blocked and undated feeds remain distinguishable.
 
 
-## Indexed search release (18 December 2026)
+## Indexed search and compact projection release (19 December 2026)
 
-`APP_VERSION=20261218.2` requires **schema 5**. Classic Search and Refresh query the pre-indexed public catalog with the exact selected role, location, date, workplace, company and experience filters, plus 1-click quick-filter pills, company focus toggles, and exact vs. related match-group tabs without requiring login or starting a blocking crawl. Agent scheduling uses indexed `country_code` queries (with graceful Turso timeout fallbacks), and resume matching applies safe GenAI/AI capability leverage for adjacent frameworks while preserving all hard filters and strict exclusions.
+`APP_VERSION=20261219.1` requires **schema 5** with the `job_cards` covering projection table (`tools/deploy_db.py init`). Classic Search and Refresh query `job_cards` with indexed covering scans, two-stage metadata pre-filtering before fetching full descriptions, and per-company deck caps without requiring login or starting a blocking crawl. Agent scheduling uses the same two-stage `job_cards` path (`recent_index`) and keeps existing strict exclusions, date precision, and resume alignment rules intact.
 
 The index promotes public job fields into searchable columns, adds date/experience/company indexes and FTS5 over titles, skills and descriptions, and backfills existing vacancies without replacing original JSON or personal records. Broad browsing counts and paginates companies in SQL; targeted queries use full-text candidate retrieval followed by the same strict evidence checks as agent search. There is no unfiltered 3,000-row sample. Company decks retain filtered openings; large descriptions load on demand. No source inventory or execution-duration metrics are rendered.
 

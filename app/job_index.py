@@ -136,6 +136,69 @@ def migrate(conn):
         conn.execute('CREATE TRIGGER IF NOT EXISTS '+name+' AFTER '+event_sql+' ON jobs BEGIN '+body+revision+' END')
     conn.execute("INSERT INTO app_meta VALUES('job_projection','5') ON CONFLICT(key) DO UPDATE SET value='5'")
     conn.execute("DELETE FROM app_meta WHERE key IN ('job_projection_backfill_v5','job_fts_backfill_v5')")
+    if not {'source','last_seen'}<=present:return
+    conn.execute("""CREATE TABLE IF NOT EXISTS job_cards(
+        rowid INTEGER PRIMARY KEY,id TEXT UNIQUE NOT NULL,source TEXT NOT NULL,
+        title TEXT NOT NULL DEFAULT '',company TEXT NOT NULL DEFAULT '',
+        company_key TEXT NOT NULL DEFAULT '',country_code TEXT NOT NULL DEFAULT '',
+        location TEXT NOT NULL DEFAULT '',workplace TEXT NOT NULL DEFAULT '',
+        exp_min REAL,exp_max REAL,exp_kind TEXT NOT NULL DEFAULT 'unknown',
+        published_ts REAL,valid_through_ts REAL,apply_url TEXT NOT NULL DEFAULT '',
+        has_detail INTEGER NOT NULL DEFAULT 1,is_active INTEGER NOT NULL DEFAULT 1,
+        last_seen REAL NOT NULL)""")
+    cards_done=conn.execute("SELECT value FROM app_meta WHERE key='job_cards_done'").fetchone()
+    if not cards_done or cards_done['value']!='1':
+        cards_key='job_cards_backfill_v1'
+        checkpoint=conn.execute('SELECT value FROM app_meta WHERE key=?',(cards_key,)).fetchone()
+        try:cstate=json.loads(checkpoint['value']) if checkpoint else {}
+        except (ValueError,TypeError):cstate={}
+        if not isinstance(cstate,dict):cstate={}
+        if type(cstate.get('after')) is not int:
+            first=conn.execute('SELECT COALESCE(MIN(rowid),0)-1 AS before_first FROM jobs').fetchone()['before_first']
+            cstate={'after':first}
+            conn.execute('INSERT INTO app_meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+                         (cards_key,json.dumps(cstate)))
+        after=cstate['after']
+        while True:
+            end=conn.execute('SELECT MAX(rowid) AS last FROM (SELECT rowid FROM jobs WHERE rowid>? ORDER BY rowid LIMIT ?)',
+                             (after,BACKFILL_PAGE_SIZE*2)).fetchone()['last']
+            if end is None:break
+            conn.execute("""INSERT OR REPLACE INTO job_cards(
+                    rowid,id,source,title,company,company_key,country_code,location,workplace,
+                    exp_min,exp_max,exp_kind,published_ts,valid_through_ts,apply_url,has_detail,is_active,last_seen)
+                SELECT rowid,id,source,title,company,company_key,country_code,location,workplace,
+                    exp_min,exp_max,exp_kind,published_ts,valid_through_ts,
+                    COALESCE(json_extract(CASE WHEN json_valid(data) THEN data ELSE '{}' END,'$.apply_url'),''),
+                    CASE WHEN length(COALESCE(json_extract(CASE WHEN json_valid(data) THEN data ELSE '{}' END,'$.description'),''))>0
+                        AND COALESCE(json_extract(CASE WHEN json_valid(data) THEN data ELSE '{}' END,'$.needs_details'),0)=0 THEN 1 ELSE 0 END,
+                    is_active,last_seen
+                FROM jobs WHERE rowid>? AND rowid<=?""",(after,end))
+            after=end
+            conn.execute('INSERT INTO app_meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+                         (cards_key,json.dumps({'after':after})))
+        conn.execute("INSERT INTO app_meta(key,value) VALUES('job_cards_done','1') ON CONFLICT(key) DO UPDATE SET value='1'")
+        conn.execute('DELETE FROM app_meta WHERE key=?',(cards_key,))
+    for name,cols in {
+        'job_cards_browse':'is_active,has_detail,published_ts,valid_through_ts,exp_min,exp_kind,workplace,company_key,apply_url,id',
+        'job_cards_india':'country_code,is_active,has_detail,published_ts,valid_through_ts,exp_min,exp_kind,workplace,company_key,apply_url,id',
+        'job_cards_source':'source,is_active,published_ts',
+    }.items():
+        conn.execute('CREATE INDEX IF NOT EXISTS '+name+' ON job_cards('+cols+')')
+    card_values="""VALUES(new.rowid,new.id,new.source,new.title,new.company,new.company_key,new.country_code,new.location,new.workplace,
+        new.exp_min,new.exp_max,new.exp_kind,new.published_ts,new.valid_through_ts,
+        COALESCE(json_extract(CASE WHEN json_valid(new.data) THEN new.data ELSE '{}' END,'$.apply_url'),''),
+        CASE WHEN length(COALESCE(json_extract(CASE WHEN json_valid(new.data) THEN new.data ELSE '{}' END,'$.description'),''))>0
+            AND COALESCE(json_extract(CASE WHEN json_valid(new.data) THEN new.data ELSE '{}' END,'$.needs_details'),0)=0 THEN 1 ELSE 0 END,
+        new.is_active,new.last_seen);"""
+    card_cols='rowid,id,source,title,company,company_key,country_code,location,workplace,exp_min,exp_max,exp_kind,published_ts,valid_through_ts,apply_url,has_detail,is_active,last_seen'
+    for name in ['jobs_cards_insert','jobs_cards_update','jobs_cards_delete']:
+        conn.execute('DROP TRIGGER IF EXISTS '+name)
+    for event in ['INSERT','UPDATE','DELETE']:
+        cname='jobs_cards_'+event.lower()
+        if event=='DELETE':cbody='DELETE FROM job_cards WHERE rowid=old.rowid;'
+        elif event=='INSERT':cbody='DELETE FROM job_cards WHERE rowid=new.rowid OR id=new.id; INSERT INTO job_cards('+card_cols+') '+card_values
+        else:cbody='DELETE FROM job_cards WHERE rowid=old.rowid OR rowid=new.rowid OR id=new.id; INSERT INTO job_cards('+card_cols+') '+card_values
+        conn.execute('CREATE TRIGGER '+cname+' AFTER '+event+' ON jobs BEGIN '+cbody+' END')
 
 
 def reconcile(source,seen_ids,cycle,*,completeness,fetch_errors=0):

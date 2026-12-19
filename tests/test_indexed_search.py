@@ -280,3 +280,42 @@ def test_catalog_company_sql_prefilter_and_legacy_company_key_safety(indexed):
     with TestClient(app,base_url=ORIGIN) as client:
         res=client.get('/api/catalog',params={'filters':Filters(roles=[],companies=['OtherCorp'],lookback_days=30,experience_max=60).model_dump_json()})
         assert res.status_code==200 and res.json()['total']==1 and res.json()['jobs'][0]['company']=='OtherCorp'
+
+
+def test_structured_page_uses_indexed_columns_and_backfills_legacy_rows(indexed,monkeypatch):
+    from app import catalog
+    a=vacancy('cov-a',company='Alpha',apply_url='https://example.test/same')
+    dup=vacancy('cov-dup',company='Alpha',apply_url='https://example.test/same',published_at=(datetime.now(timezone.utc)-timedelta(days=1)).isoformat())
+    b=vacancy('cov-b',company='Beta',apply_url='https://example.test/b')
+    service.store_jobs([a,dup,b],time.time())
+    with db.connection() as conn:
+        legacy=vacancy('cov-node',company='Gamma',description='')
+        conn.execute('INSERT INTO jobs(id,source,source_id,data,first_seen,last_seen) VALUES(?,?,?,?,?,?)',(legacy['id'],legacy['source'],legacy['source_id'],db.encode(legacy),1,1))
+        conn.execute('DELETE FROM job_cards')
+        conn.execute("DELETE FROM app_meta WHERE key='job_cards_done'")
+        job_index.migrate(conn)
+    assert db.query('SELECT apply_url,has_detail FROM job_cards WHERE id=?',(legacy['id'],))[0]=={'apply_url':legacy['apply_url'],'has_detail':0}
+    seen_sql=[];real_query=db.query
+    def spy(sql,args=()):seen_sql.append(sql);return real_query(sql,args)
+    monkeypatch.setattr(catalog.db,'query',spy)
+    data=catalog.structured_page(Filters(roles=[],lookback_days=30,experience_max=60),1,'fit','all',{},datetime.now(timezone.utc))
+    assert data['total']==2 and data['companies']==2 and len(data['jobs'])==2
+    assert 'FROM job_cards' in seen_sql[0] and 'json_extract' not in seen_sql[0]
+    assert 'FROM job_cards' in seen_sql[1] and 'json_extract' not in seen_sql[1]
+
+
+def test_candidate_rows_two_stage_prefilters_before_loading_data(indexed,monkeypatch):
+    from app import catalog
+    match=vacancy('st-match',title='GenAI Engineer',location='Bengaluru, India',country_code='IN',description='Build RAG pipelines in Python with 2 years experience.')
+    sales=vacancy('st-sales',title='Sales Manager',location='Bengaluru, India',country_code='IN',description='Sell GenAI LLM enterprise platforms; 2 years experience.')
+    us=vacancy('st-us',title='GenAI Engineer',location='Remote, US',country_code='US',description='Build RAG pipelines in Python with 2 years experience.')
+    senior=vacancy('st-senior',title='GenAI Engineer',location='Bengaluru, India',country_code='IN',description='Requires 6+ years experience building RAG pipelines in Python.',experience={'min':6.0,'max':8.0,'kind':'required','evidence':'Requires 6+ years experience'})
+    service.store_jobs([match,sales,us,senior],time.time())
+    seen=[];real_query=db.query
+    def spy(sql,args=()):seen.append((sql,args));return real_query(sql,args)
+    monkeypatch.setattr(catalog.db,'query',spy)
+    filters=Filters(roles=['GenAI Engineer'],locations=['India'],lookback_days=30,experience_min=0,experience_max=10,compatible_only=True)
+    rows=catalog.candidate_rows(filters,datetime.now(timezone.utc),profile={'experience_years':2.2})
+    assert len(rows)==1 and json.loads(rows[0]['data'])['id']==match['id']
+    assert len(seen)==2 and 'j.data' not in seen[0][0]
+    assert json.loads(seen[1][1][0])==[match['id']]
